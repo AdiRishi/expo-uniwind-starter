@@ -1,5 +1,6 @@
+import AddIcon from "@expo/material-symbols/add.xml";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Button } from "heroui-native/button";
 import { Card } from "heroui-native/card";
@@ -29,41 +30,50 @@ export function TasksScreen() {
   const deleteTask = useMutation(trpc.tasks.delete.mutationOptions({ onSettled: refetchTasks }));
 
   return (
-    <ScreenScrollView className="max-w-2xl">
-      <Button onPress={() => router.push("/tasks/new")}>New task</Button>
+    <>
+      <Stack.Toolbar placement="right">
+        <Stack.Toolbar.Button
+          icon={process.env.EXPO_OS === "ios" ? "plus" : AddIcon}
+          onPress={() => router.push("/tasks/new")}
+        >
+          <Stack.Toolbar.Label>New task</Stack.Toolbar.Label>
+        </Stack.Toolbar.Button>
+      </Stack.Toolbar>
 
-      {tasks.isPending ? (
-        <Spinner className="self-center" />
-      ) : tasks.isError ? (
-        <Card>
-          <Card.Body className="items-center gap-3">
-            <Typography color="muted" align="center">
-              {getTrpcErrorMessage(tasks.error, "Couldn't load tasks. Check that the API server is running.")}
-            </Typography>
-            <Button variant="secondary" size="sm" onPress={() => void tasks.refetch()}>
-              Try again
-            </Button>
-          </Card.Body>
-        </Card>
-      ) : tasks.data.length === 0 ? (
-        <Typography color="muted" align="center">
-          No tasks yet.
-        </Typography>
-      ) : (
-        <Card className="p-0">
-          {tasks.data.map((task, index) => (
-            <Fragment key={task.id}>
-              {index > 0 && <Separator />}
-              <TaskRow
-                task={task}
-                onToggle={() => toggleTask.mutate({ id: task.id })}
-                onDelete={() => deleteTask.mutate({ id: task.id })}
-              />
-            </Fragment>
-          ))}
-        </Card>
-      )}
-    </ScreenScrollView>
+      <ScreenScrollView className="max-w-2xl">
+        {tasks.isPending ? (
+          <Spinner className="self-center" />
+        ) : tasks.isError ? (
+          <Card>
+            <Card.Body className="items-center gap-3">
+              <Typography color="muted" align="center">
+                {getTrpcErrorMessage(tasks.error, "Couldn't load tasks. Check that the API server is running.")}
+              </Typography>
+              <Button variant="secondary" size="sm" onPress={() => void tasks.refetch()}>
+                Try again
+              </Button>
+            </Card.Body>
+          </Card>
+        ) : tasks.data.length === 0 ? (
+          <Typography color="muted" align="center">
+            No tasks yet.
+          </Typography>
+        ) : (
+          <Card className="p-0">
+            {tasks.data.map((task, index) => (
+              <Fragment key={task.id}>
+                {index > 0 && <Separator />}
+                <TaskRow
+                  task={task}
+                  onToggle={() => toggleTask.mutate({ id: task.id })}
+                  onDelete={() => deleteTask.mutate({ id: task.id })}
+                />
+              </Fragment>
+            ))}
+          </Card>
+        )}
+      </ScreenScrollView>
+    </>
   );
 }
 

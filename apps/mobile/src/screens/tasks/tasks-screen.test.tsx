@@ -1,9 +1,9 @@
 import { screen, userEvent } from "@testing-library/react-native";
 
-import { renderApp } from "@/test/render-app";
+import { pressHeaderButton, renderApp } from "@/test/render-app";
 
 async function addTask(user: ReturnType<typeof userEvent.setup>, title: string) {
-  await user.press(await screen.findByRole("button", { name: "New task" }));
+  await pressHeaderButton("New task");
   await user.type(await screen.findByPlaceholderText("What needs to be done?"), title);
   await user.press(screen.getByRole("button", { name: "Add task" }));
   await screen.findByRole("checkbox", { name: title });
@@ -16,7 +16,7 @@ describe("Tasks", () => {
 
     expect(await screen.findByText("No tasks yet.")).toBeOnTheScreen();
 
-    await user.press(screen.getByRole("button", { name: "New task" }));
+    await pressHeaderButton("New task");
     await user.press(await screen.findByRole("button", { name: "Add task" }));
     expect(await screen.findByText("Title is required")).toBeOnTheScreen();
 
@@ -46,7 +46,7 @@ describe("Tasks", () => {
 
     expect(await screen.findByText("Couldn't load tasks. Check that the API server is running.")).toBeOnTheScreen();
 
-    await user.press(screen.getByRole("button", { name: "New task" }));
+    await pressHeaderButton("New task");
     await user.type(await screen.findByPlaceholderText("What needs to be done?"), "Offline task");
     await user.press(screen.getByRole("button", { name: "Add task" }));
 

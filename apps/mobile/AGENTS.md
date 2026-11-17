@@ -31,7 +31,7 @@ From the repo root, `pnpm dev` starts Metro and the API server, and `pnpm exec t
 - `src/app/` holds routes only. Each route file renders one screen from `src/screens/<name>/` and handles route concerns such as params.
 - `src/screens/<name>/` holds a screen, the components only it uses, and its tests.
 - `src/components/` holds UI shared by screens. `src/lib/` holds the tRPC client, React Query setup, and helpers.
-- Tests sit next to the code as `*.test.ts(x)` and render routes with `renderApp` from `src/test/render-app.tsx`, which runs the real API router in-process.
+- Tests sit next to the code as `*.test.ts(x)` and render routes with `renderApp` from `src/test/render-app.tsx`, which runs the real API router in-process. `pressHeaderButton` from the same file presses a `Stack.Toolbar` button.
 - Scrolling screens use `ScreenScrollView`, which pads content for the left and right safe areas.
 
 ## Styling
@@ -40,7 +40,7 @@ Style with Uniwind `className` props and HeroUI Native components imported by su
 
 ## Navigation
 
-Navigation chrome stays native: `NativeTabs` from `expo-router/native-tabs`, `Stack` headers, `Stack.Toolbar` actions, and routes with `presentation: "formSheet"` for sheets. iOS moves this chrome into the iPhone Duo side rail, which a JS tab bar, header, or sheet does not get. Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
+Navigation chrome stays native: `NativeTabs` from `expo-router/native-tabs`, `Stack` headers, `Stack.Toolbar` actions, and routes with `presentation: "formSheet"` for sheets. iOS moves this chrome into the iPhone Duo side rail, which a JS tab bar, header, or sheet does not get. Give each `Stack.Toolbar.Button` a `Stack.Toolbar.Label` and an icon: an SF Symbol name on iOS and an `@expo/material-symbols` import on Android, chosen with `process.env.EXPO_OS`. Android drops the label and needs the icon. Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
 
 ## Native projects
 

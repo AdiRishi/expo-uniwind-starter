@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { Stack } from "expo-router";
-import { renderRouter } from "expo-router/testing-library";
+import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
 import { createFetchHandler, TaskRepo, type AppRouter } from "@repo/api";
 
@@ -48,4 +48,28 @@ export function renderApp({ initialUrl, ...apiOptions }: TestApiOptions & { init
   }
 
   return renderRouter({ appDir: "src/app", overrides: { _layout: RootLayout } }, { initialUrl });
+}
+
+type HeaderButtonItem = { buttonId: string; title?: string };
+
+/**
+ * Presses a `Stack.Toolbar` button by its label. The native header draws these
+ * buttons outside React, so this sends the press event the native header sends.
+ */
+export async function pressHeaderButton(label: string) {
+  const [header, buttonId] = await waitFor(() => {
+    for (const config of screen.container.queryAll((node) => node.type === "RNSScreenStackHeaderConfig")) {
+      const items: HeaderButtonItem[] = [
+        ...(config.props.headerLeftBarButtonItems ?? []),
+        ...(config.props.headerRightBarButtonItems ?? []),
+      ];
+      const item = items.find((candidate) => candidate.title === label);
+      if (item) {
+        return [config, item.buttonId] as const;
+      }
+    }
+    throw new Error(`No header button labelled "${label}"`);
+  });
+
+  await fireEvent(header, "pressHeaderBarButtonItem", { nativeEvent: { buttonId } });
 }

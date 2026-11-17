@@ -11,6 +11,8 @@ catalog:
   "@cloudflare/vitest-plugin": 1.8.2
   "@effect/sql-d1": 4.1.4
   "@effect/vitest": 4.1.4
+  "@expo/material-symbols": 0.1.1
+  "@expo/ui": ~58.0.28
   "@oxlint/plugins": 1.93.0
   "@tanstack/react-form": 1.33.5
   "@tanstack/react-query": 5.107.1
