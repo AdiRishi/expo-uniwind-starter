@@ -30,6 +30,7 @@
     "expo-network": "catalog:",
     "expo-router": "catalog:",
     "expo-splash-screen": "catalog:",
+    "expo-status-bar": "catalog:",
     "expo-symbols": "catalog:",
     "expo-system-ui": "catalog:",
     "heroui-native": "catalog:",

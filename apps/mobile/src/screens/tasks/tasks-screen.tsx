@@ -33,6 +33,7 @@ export function TasksScreen() {
     <>
       <Stack.Toolbar placement="right">
         <Stack.Toolbar.Button
+          accessibilityLabel="New task"
           icon={process.env.EXPO_OS === "ios" ? "plus" : AddIcon}
           onPress={() => router.push("/tasks/new")}
         >

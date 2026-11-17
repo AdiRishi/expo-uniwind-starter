@@ -67,7 +67,9 @@ export function NewTaskScreen() {
       </form.Field>
 
       <Button isDisabled={createTask.isPending} onPress={() => void form.handleSubmit()}>
-        {createTask.isPending ? "Adding…" : "Add task"}
+        {/* On Android the label is measured a fraction too narrow after the sheet
+            resizes, and its last word wraps out of view. */}
+        <Button.Label numberOfLines={1}>{createTask.isPending ? "Adding…" : "Add task"}</Button.Label>
       </Button>
     </View>
   );

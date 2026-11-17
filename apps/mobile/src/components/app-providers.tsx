@@ -1,6 +1,7 @@
 import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import type { TRPCClient } from "@trpc/client";
 import { DarkTheme, DefaultTheme, ThemeProvider, type Theme } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useThemeColor } from "heroui-native/hooks";
 import { HeroUINativeProvider } from "heroui-native/provider";
 import type { ReactNode } from "react";
@@ -25,7 +26,10 @@ export function AppProviders({ queryClient, trpcClient, children }: AppProviders
       <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
         <QueryClientProvider client={queryClient}>
           <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
-            <ThemeProvider value={navigationTheme}>{children}</ThemeProvider>
+            <ThemeProvider value={navigationTheme}>
+              {children}
+              <StatusBar style="auto" />
+            </ThemeProvider>
           </TRPCProvider>
         </QueryClientProvider>
       </HeroUINativeProvider>
