@@ -2,7 +2,8 @@ import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import type { Layer } from "effect";
 
 import { appRouter } from "./router";
-import { createContext, type ApiServices } from "./trpc";
+import type { ApiServices } from "./services";
+import { createContext } from "./trpc";
 
 /**
  * Serves the API at `endpoint` with the services from `layer`. Call it once at

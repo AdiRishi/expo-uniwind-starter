@@ -3,7 +3,7 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { Stack } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
-import { createFetchHandler, TaskRepo, type AppRouter } from "@repo/api";
+import { createFetchHandler, layerMemory, type AppRouter } from "@repo/api";
 
 import { AppProviders } from "@/components/app-providers";
 
@@ -14,10 +14,10 @@ type TestApiOptions = {
 
 /**
  * A tRPC client whose requests the real API router answers in-process, backed
- * by a fresh in-memory task repository.
+ * by fresh in-memory services.
  */
 export function createTestTrpcClient({ serverUnreachable = false }: TestApiOptions = {}) {
-  const handler = createFetchHandler(TaskRepo.layerMemory, "/api/trpc");
+  const handler = createFetchHandler(layerMemory, "/api/trpc");
 
   return createTRPCClient<AppRouter>({
     links: [

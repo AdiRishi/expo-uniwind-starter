@@ -1,4 +1,4 @@
-import { isTRPCClientError } from "@trpc/client";
+import { getUntypedClient, isTRPCClientError, TRPCClientError, type TRPCClientErrorLike } from "@trpc/client";
 
 import type { AppRouter } from "@repo/api";
 
@@ -19,21 +19,30 @@ async function rejectionOf(request: Promise<unknown>) {
 
 const FALLBACK = "Something went wrong.";
 
-test("shows the server's validation messages", async () => {
-  const error = await rejectionOf(createTestTrpcClient().tasks.create.mutate({ title: "" }));
+test("shows the server's validation messages", () => {
+  const shape: NonNullable<TRPCClientErrorLike<AppRouter>["shape"]> = {
+    code: -32600,
+    message: '[{"code":"too_small","path":["name"],"message":"Name is required"}]',
+    data: {
+      code: "BAD_REQUEST",
+      httpStatus: 400,
+      fieldErrors: { name: ["Name is required"], email: ["Enter an email address"] },
+    },
+  };
+  const error = TRPCClientError.from<AppRouter>({ error: shape });
 
-  expect(getTrpcErrorMessage(error, FALLBACK)).toBe("Title is required");
+  expect(getTrpcErrorMessage(error, FALLBACK)).toBe("Name is required Enter an email address");
 });
 
 test("shows the fallback, not the transport error, when the server is unreachable", async () => {
-  const client = createTestTrpcClient({ serverUnreachable: true });
-  const error = await rejectionOf(client.tasks.list.query());
+  const client = getUntypedClient(createTestTrpcClient({ serverUnreachable: true }));
+  const error = await rejectionOf(client.query("any.procedure"));
 
   expect(getTrpcErrorMessage(error, FALLBACK)).toBe(FALLBACK);
 });
 
 test("shows the fallback for a server error that has no validation messages", async () => {
-  const error = await rejectionOf(createTestTrpcClient().tasks.toggle.mutate({ id: "missing" }));
+  const error = await rejectionOf(getUntypedClient(createTestTrpcClient()).query("missing.procedure"));
 
   expect(getTrpcErrorMessage(error, FALLBACK)).toBe(FALLBACK);
 });

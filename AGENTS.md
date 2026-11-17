@@ -6,8 +6,10 @@ This repo is a starter for mobile projects: an Expo app and a tRPC API that runs
 
 1. A screen in `apps/mobile/src/screens/` calls a procedure through `useTRPC()` from `apps/mobile/src/lib/trpc.ts`.
 2. The tRPC client sends the request to `/api/trpc`. In `apps/server`, `routes/api/trpc/[...path].ts` serves it with `createFetchHandler` from `@repo/api`.
-3. The procedure in `packages/api/src/features/<feature>/procedures.ts` runs an Effect with `ctx.run`. The Effect reads services such as `TaskRepo`.
-4. The host supplies those services as a layer: `apps/server/src/layers/cloudflare.ts` with D1 in the Worker, and `TaskRepo.layerMemory` in tests.
+3. The procedure in `packages/api/src/features/<feature>/procedures.ts` runs an Effect with `ctx.run`. The Effect reads services such as `TaskRepo` and fails only with tagged errors that `errorResponses` in `packages/api/src/trpc.ts` maps to tRPC codes.
+4. The host supplies those services as a layer: `apps/server/src/layers/cloudflare.ts` with D1 in the Worker, and `layerMemory` from `packages/api/src/services.ts` in tests.
+
+A feature lives in one folder per package, plus the lines in `router.ts`, `services.ts`, `trpc.ts`, and `index.ts` that mount it. The README's Tasks section lists every file. Tests of shared code use their own fixtures, never a feature, so deleting a feature leaves them passing.
 
 ## Packages
 

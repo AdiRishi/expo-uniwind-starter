@@ -1,9 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
+import { exports } from "cloudflare:workers";
 import { Effect } from "effect";
 
 import { TaskNotFoundError, TaskRepo } from "@repo/api";
 
-import { CloudflareServices } from "./cloudflare";
+import { CloudflareServices } from "../cloudflare";
 
 const task = (id: string, createdAt: string) => ({
   id,
@@ -60,4 +61,31 @@ describe("TaskRepoSql on D1", () => {
       expect(yield* Effect.flip(repo.remove("missing"))).toEqual(new TaskNotFoundError({ id: "missing" }));
     }).pipe(Effect.provide(CloudflareServices)),
   );
+});
+
+describe("tasks on the built Worker", () => {
+  const call = (procedure: string, input?: unknown) =>
+    exports.default.fetch(
+      `http://localhost/api/trpc/${procedure}`,
+      input === undefined
+        ? {}
+        : { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) },
+    );
+
+  it("stores tasks in D1 and reports a missing task as NOT_FOUND", async () => {
+    const created = await call("tasks.create", { title: "Ship it" });
+    expect(created.status).toBe(200);
+    const { result } = await created.json<{ result: { data: { id: string } } }>();
+
+    const listed = await call("tasks.list");
+    await expect(listed.json()).resolves.toMatchObject({
+      result: { data: [{ id: result.data.id, title: "Ship it", completed: false }] },
+    });
+
+    const missing = await call("tasks.toggle", { id: "missing" });
+    expect(missing.status).toBe(404);
+    await expect(missing.json()).resolves.toMatchObject({
+      error: { message: "Task not found", data: { code: "NOT_FOUND" } },
+    });
+  });
 });

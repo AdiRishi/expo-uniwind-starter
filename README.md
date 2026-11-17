@@ -93,24 +93,45 @@ The shared packages have no build step. Each app compiles them from source, so a
 ## How the Tasks example works
 
 1. `packages/contracts/src/task.ts` defines `createTaskSchema`, `taskIdSchema`, and the `Task` type.
-2. `packages/api/src/features/tasks/` defines the `TaskRepo` service with an in-memory layer, the `TaskNotFoundError` error, and the `tasks.list`, `tasks.create`, `tasks.toggle`, and `tasks.delete` procedures. `packages/api/src/router.ts` mounts them, and `packages/api/src/trpc.ts` maps `TaskNotFoundError` to a `NOT_FOUND` response.
-3. `apps/server/src/layers/task-repo-sql.ts` implements `TaskRepo` on the D1 table from `apps/server/migrations/0001_create_tasks.sql`. `apps/server/src/layers/cloudflare.ts` provides it to the router.
+2. `packages/api/src/features/tasks/` defines the `TaskRepo` service with an in-memory layer, the `TaskNotFoundError` error, and the `tasks.list`, `tasks.create`, `tasks.toggle`, and `tasks.delete` procedures. Three files in `packages/api/src/` mount the feature:
+   - `router.ts` adds the procedures to `appRouter`.
+   - `services.ts` sets `layerMemory`, the in-memory layer for every service, to `TaskRepo.layerMemory`. `ApiServices`, the services a host's layer must provide, is the type of what `layerMemory` provides.
+   - `trpc.ts` maps `TaskNotFoundError` to a `NOT_FOUND` response in `errorResponses`.
+3. `apps/server/src/layers/tasks/task-repo-sql.ts` implements `TaskRepo` on the D1 table from `apps/server/migrations/0001_create_tasks.sql`. `apps/server/src/layers/cloudflare.ts` provides it to the router with the D1 client.
 4. `apps/mobile/src/app/(tabs)/tasks/` holds the routes, and `apps/mobile/src/screens/tasks/` holds the list and the new-task form sheet. They call the API through `useTRPC()` from `apps/mobile/src/lib/trpc.ts`.
 
-Tests sit next to each file. The app's tests run the real router in-process through `apps/mobile/src/test/render-app.tsx`, and the server's tests run the built Worker against a local D1 database.
+A procedure that fails with a tagged error that has no entry in `errorResponses` does not compile. A host whose layer lacks a service in `ApiServices` does not compile either.
 
-### Replace the example
+Tests sit next to each file. The app's tests run the real router in-process with `layerMemory` through `apps/mobile/src/test/render-app.tsx`, and the server's tests run the built Worker against a local D1 database. The tests of the shared code use their own fixtures and keep passing without Tasks: `packages/api/src/trpc.test.ts` for error handling, `apps/server/routes/api/trpc/[...path].test.ts` for routing and CORS, and `apps/mobile/src/lib/trpc-error.test.ts` for the error messages the app shows.
 
-Build your first feature beside Tasks with the same files, then delete Tasks. Do it in that order. With no feature at all, `packages/api/src/trpc.ts` does not compile, because `ApiError` has no tagged error, and Vitest fails `packages/api` and `apps/server` because they have no test files.
+### Remove the example
 
-Once your feature works, remove Tasks from each package:
+The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so you can remove Tasks before or after you build your own.
 
-- `packages/contracts`: delete `src/task.ts` and its export from `src/index.ts`.
-- `packages/api`: delete `src/features/tasks/` and the `tasks` entry in `src/router.ts`. Remove the `TaskRepo` and `TaskNotFoundError` exports from `src/index.ts`. In `src/trpc.ts`, remove `TaskRepo` from `ApiServices`, `TaskNotFoundError` from `ApiError`, and its entry in `errorResponses`.
-- `apps/server`: delete `src/layers/task-repo-sql.ts` and its test. In `src/layers/cloudflare.ts`, provide your feature's layers instead of `TaskRepoSql`. Before your first deploy, delete `migrations/0001_create_tasks.sql`. After it, add a migration that drops the table instead. Point `routes/api/trpc/[...path].test.ts` at your procedures.
-- `apps/mobile`: delete `src/app/(tabs)/tasks/` and `src/screens/tasks/`, and remove the Tasks trigger from `src/app/(tabs)/_layout.tsx`. In `src/test/render-app.tsx`, pass your feature's in-memory layer instead of `TaskRepo.layerMemory`. Point `src/lib/trpc-error.test.ts` at your procedures, and update the tRPC card in `src/screens/home/home-screen.tsx`.
+1. Delete these folders and files:
 
-Then run `pnpm check` and `pnpm test`.
+   - `packages/contracts/src/task.ts`
+   - `packages/api/src/features/tasks/`
+   - `apps/server/src/layers/tasks/`
+   - `apps/server/migrations/0001_create_tasks.sql`, if you have not deployed yet. After a deploy, keep it and add a migration that drops the `tasks` table.
+   - `apps/mobile/src/app/(tabs)/tasks/`
+   - `apps/mobile/src/screens/tasks/`
+
+2. Remove the lines that mount Tasks:
+
+   - `packages/contracts/src/index.ts`: replace the export from `./task` with `export {};`. Oxlint rejects an empty file. Delete that line when you add your first schema.
+   - `packages/api/src/index.ts`: the `TaskNotFoundError` and `TaskRepo` exports.
+   - `packages/api/src/router.ts`: the `tasksRouter` import and the `tasks` entry.
+   - `packages/api/src/trpc.ts`: the `TaskNotFoundError` entry in `errorResponses`.
+   - `packages/api/src/services.ts`: the `TaskRepo` import. Set `layerMemory` to `Layer.empty`.
+   - `apps/server/src/layers/cloudflare.ts`: the `Layer` and `TaskRepoSql` imports. Set `CloudflareServices` to `D1Client.layer({ db: env.DB })`.
+   - `apps/mobile/src/app/(tabs)/_layout.tsx`: the `tasks` trigger.
+
+3. Run `pnpm fix` to format the files you edited, then run `pnpm check`, `pnpm test`, and `pnpm build`.
+
+Keep `apps/server/migrations/.gitkeep`. Wrangler and the server's tests fail when the `migrations/` folder is missing, and git does not keep an empty folder.
+
+When you add your first feature to an empty `services.ts`, replace `Layer.empty` with the feature's in-memory layer. Combine several with `Layer.mergeAll`.
 
 ## Start a new project
 
@@ -125,7 +146,7 @@ Then run `pnpm check` and `pnpm test`.
 2. Rename the project. The name must be kebab-case:
 
    ```sh
-   node scripts/rename-project.ts my-app
+   pnpm rename my-app
    ```
 
    The script replaces the starter's name in every file in the repository. That covers the package name, the app's name, slug, and URL scheme, the bundle identifier and Android package (`com.arishi.myapp`), the Worker and D1 database names, the Turbo remote cache `teamId`, and this README's title.

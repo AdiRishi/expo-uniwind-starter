@@ -19,7 +19,7 @@ const FEATURES = [
   },
   {
     title: "tRPC",
-    description: "Typed calls to the API through TanStack Query. The Tasks tab shows the full loop.",
+    description: "Typed calls to the API through TanStack Query, with types inferred from the server's router.",
   },
 ];
 

@@ -2,19 +2,14 @@ import { initTRPC, TRPCError, type TRPC_ERROR_CODE_KEY } from "@trpc/server";
 import { Cause, Effect, Exit, Layer, ManagedRuntime, Option } from "effect";
 import { flattenError, ZodError } from "zod";
 
-import type { TaskNotFoundError } from "./features/tasks/errors";
-import type { TaskRepo } from "./features/tasks/service";
+import type { ApiServices } from "./services";
 
-/** The services a host's layer must provide. */
-export type ApiServices = TaskRepo;
-
-type ApiError = TaskNotFoundError;
-
-const errorResponses: {
-  readonly [Tag in ApiError["_tag"]]: { readonly code: TRPC_ERROR_CODE_KEY; readonly message: string };
-} = {
+const errorResponses = {
   TaskNotFoundError: { code: "NOT_FOUND", message: "Task not found" },
-};
+} satisfies Record<string, { readonly code: TRPC_ERROR_CODE_KEY; readonly message: string }>;
+
+/** An error a procedure may fail with: a tagged error that `errorResponses` maps. */
+type ApiError = { readonly _tag: keyof typeof errorResponses };
 
 interface RequestContext {
   readonly runtime: ManagedRuntime.ManagedRuntime<ApiServices, never>;
