@@ -1,134 +1,62 @@
-/**
- * Rename this project from "expo-uniwind-starter" to your own name.
- *
- * Usage:
- *   pnpm run rename                          # interactive
- *   pnpm run rename my-app                   # with name
- *   pnpm run rename my-app com.mycompany     # with name + bundle prefix
- */
+#!/usr/bin/env node
+import { execFileSync } from "node:child_process";
+import { lstatSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 
-import { readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { createInterface } from "node:readline";
+const root = resolve(import.meta.dirname, "..");
+const name = process.argv[2];
 
-const ROOT = resolve(import.meta.dirname, "..");
-const OLD_NAME = "expo-uniwind-starter";
-const OLD_BUNDLE = "com.arishi.expouniwindstarter";
-const OLD_SCHEME = "expouniwindstarter";
-
-// ── Types ────────────────────────────────────────────────────────────
-
-interface PackageJson {
-  name: string;
-  [key: string]: unknown;
+if (name === undefined || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(name)) {
+  process.stderr.write("Usage: pnpm rename <kebab-case-name>\n");
+  process.exit(1);
 }
 
-// ── Helpers ──────────────────────────────────────────────────────────
+const title = name
+  .split("-")
+  .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+  .join(" ");
 
-function readJSON<T>(relativePath: string): T {
-  return JSON.parse(readFileSync(resolve(ROOT, relativePath), "utf-8")) as T;
-}
+// Changing the Turbo `teamId` gives the new project its own remote cache
+// namespace instead of sharing the starter's cached outputs.
+const replacements = [
+  ["expo-uniwind-starter", name],
+  ["expouniwindstarter", name.replaceAll("-", "")],
+  ["team_expo_uniwind_starter", `team_${name.replaceAll("-", "_")}`],
+  ["Expo Uniwind Starter", title],
+] as const;
 
-function writeJSON(relativePath: string, data: unknown): void {
-  writeFileSync(resolve(ROOT, relativePath), JSON.stringify(data, null, 2) + "\n");
-}
+const self = relative(root, import.meta.filename);
 
-/**
- * Rewrite `const NAME = "value";` declarations in app.config.ts.
- *
- * Targets each declaration by name rather than replacing raw strings, because the old
- * bundle id contains the old scheme as a substring and a blind find-and-replace would
- * corrupt it.
- */
-function setConfigConstants(relativePath: string, values: Record<string, string>): void {
-  const path = resolve(ROOT, relativePath);
-  let content = readFileSync(path, "utf-8");
+const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
+  cwd: root,
+  encoding: "utf8",
+})
+  .split("\0")
+  .filter((file) => file !== "" && file !== self && !file.startsWith(".repos/"));
 
-  for (const [name, value] of Object.entries(values)) {
-    const pattern = new RegExp(`(const ${name} = )"[^"]*"`);
+const renamed: string[] = [];
 
-    if (!pattern.test(content)) {
-      console.error(`Error: could not find "const ${name}" in ${relativePath}.`);
-      process.exit(1);
-    }
+for (const file of files) {
+  const path = join(root, file);
 
-    content = content.replace(pattern, `$1"${value}"`);
+  // Skips symlinks, such as the skill links in .claude/skills, and tracked
+  // files deleted from the working tree.
+  if (lstatSync(path, { throwIfNoEntry: false })?.isFile() !== true) {
+    continue;
   }
 
-  writeFileSync(path, content);
-}
+  const source = readFileSync(path, "utf8");
+  const result = replacements.reduce((text, [from, to]) => text.replaceAll(from, to), source);
 
-function toScheme(name: string): string {
-  return name.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
-}
-
-function toBundleId(prefix: string, name: string): string {
-  return `${prefix}.${toScheme(name)}`;
-}
-
-function toSlug(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9-]/g, "-");
-}
-
-function ask(question: string, fallback?: string): Promise<string> {
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const suffix = fallback ? ` (${fallback}): ` : ": ";
-
-  return new Promise((resolve) => {
-    rl.question(`${question}${suffix}`, (answer) => {
-      rl.close();
-      resolve(answer.trim() || fallback || "");
-    });
-  });
-}
-
-// ── Main ─────────────────────────────────────────────────────────────
-
-async function main(): Promise<void> {
-  let projectName = process.argv[2];
-  let bundlePrefix = process.argv[3];
-
-  if (!projectName) {
-    projectName = await ask("Project name (kebab-case, e.g. my-cool-app)");
+  if (result !== source) {
+    writeFileSync(path, result);
+    renamed.push(file);
   }
-  if (!projectName) {
-    console.error("Error: project name is required.");
-    process.exit(1);
-  }
-  if (!bundlePrefix) {
-    bundlePrefix = await ask("Bundle identifier prefix", "com.example");
-  }
-
-  const slug = toSlug(projectName);
-  const scheme = toScheme(projectName);
-  const bundleId = toBundleId(bundlePrefix, projectName);
-
-  console.log("\nRenaming project:\n");
-  console.log(`  name              ${OLD_NAME} → ${projectName}`);
-  console.log(`  slug              ${OLD_NAME} → ${slug}`);
-  console.log(`  scheme            ${OLD_SCHEME} → ${scheme}`);
-  console.log(`  bundleIdentifier  ${OLD_BUNDLE} → ${bundleId}`);
-  console.log(`  android package   ${OLD_BUNDLE} → ${bundleId}`);
-  console.log();
-
-  // Update package.json
-  const pkg = readJSON<PackageJson>("package.json");
-  pkg.name = projectName;
-  writeJSON("package.json", pkg);
-  console.log("✓ package.json");
-
-  // Update mobile app.config.ts
-  setConfigConstants("apps/mobile/app.config.ts", {
-    APP_NAME: projectName,
-    APP_SLUG: slug,
-    BUNDLE_ID: bundleId,
-    SCHEME: scheme,
-  });
-  console.log("✓ apps/mobile/app.config.ts");
-
-  console.log("\nDone! You may also want to:");
-  console.log("  • Update the app icon and splash screen images in apps/mobile/assets/");
-  console.log("  • Run `pnpm start` to verify everything works");
 }
 
-main();
+if (renamed.length === 0) {
+  process.stderr.write("No file mentions the starter's name. The project is already renamed.\n");
+  process.exit(1);
+}
+
+process.stdout.write(`Renamed the project to ${name} in:\n${renamed.map((file) => `  ${file}\n`).join("")}`);
