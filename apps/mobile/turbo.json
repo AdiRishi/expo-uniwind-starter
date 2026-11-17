@@ -1,0 +1,21 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typegen": {
+      // Writes the declarations that Metro would otherwise write on start:
+      // Expo's typed routes and `expo-env.d.ts`, and Uniwind's theme types.
+      "inputs": ["src/app/**", "src/global.css", "app.config.ts", "package.json", "tsconfig.json"],
+      "outputs": ["expo-env.d.ts", ".expo/types/**", "uniwind-types.d.ts"]
+    },
+    "test:coverage": {
+      "dependsOn": ["transit"],
+      "outputs": ["coverage/**"]
+    },
+    "dev": {
+      "with": ["@repo/server#dev"],
+      // Selects the app variant that app.config.ts serves to the dev client.
+      "passThroughEnv": ["APP_VARIANT"]
+    }
+  }
+}

@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@import "uniwind";
+
+@import "heroui-native/styles";
+
+/* Layout responds to window width only, using Android's window size classes. */
+@theme {
+    --breakpoint-*: initial;
+    --breakpoint-md: 600px;
+    --breakpoint-lg: 840px;
+}
+
+/*
+ * Override HeroUI tokens here, in both variants, only where the app differs from
+ * https://heroui.com/docs/native/getting-started/theming. For example:
+ *
+ * @layer theme {
+ *   :root {
+ *     @variant light { --accent: oklch(0.62 0.19 254); }
+ *     @variant dark { --accent: oklch(0.62 0.19 254); }
+ *   }
+ * }
+ */
