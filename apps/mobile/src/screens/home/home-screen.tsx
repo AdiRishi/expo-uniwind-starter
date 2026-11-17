@@ -44,14 +44,16 @@ export function HomeScreen() {
         </Card.Body>
       </Card>
 
-      <View className="flex-row flex-wrap gap-4">
+      <View className="-m-2 flex-row flex-wrap">
         {FEATURES.map((feature) => (
-          <Card key={feature.title} className="grow basis-full md:basis-[40%] lg:basis-[20%]">
-            <Card.Body className="gap-1">
-              <Card.Title>{feature.title}</Card.Title>
-              <Card.Description>{feature.description}</Card.Description>
-            </Card.Body>
-          </Card>
+          <View key={feature.title} className="w-full p-2 md:w-1/2 lg:w-1/4">
+            <Card className="flex-1">
+              <Card.Body className="gap-1">
+                <Card.Title>{feature.title}</Card.Title>
+                <Card.Description>{feature.description}</Card.Description>
+              </Card.Body>
+            </Card>
+          </View>
         ))}
       </View>
     </ScreenScrollView>

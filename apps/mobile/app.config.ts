@@ -75,7 +75,9 @@ export default (): ExpoConfig => ({
       image: "./assets/images/splash-icon.png",
       imageWidth: 76,
     }),
-    devClientPlugin(),
+    // The floating tools button sits on top of header toolbar buttons. The dev
+    // menu still opens with a shake, Ctrl+D, or "m" in the Metro terminal.
+    devClientPlugin({ toolsButton: false }),
   ],
   experiments: {
     typedRoutes: true,
