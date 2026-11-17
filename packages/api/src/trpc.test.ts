@@ -13,6 +13,9 @@ const fixtureRouter = (hanging: Effect.Effect<never>) =>
       .input(z.object({ name: z.string().min(1, "Name is required") }))
       .mutation(({ input }) => input.name),
     defect: publicProcedure.query(({ ctx }) => ctx.run(Effect.die(new Error("D1_ERROR: no such table: users")))),
+    thrown: publicProcedure.query(() => {
+      throw new Error("connect ECONNREFUSED 10.0.0.5:5432");
+    }),
     hang: publicProcedure.query(({ ctx }) => ctx.run(hanging)),
   });
 
@@ -45,6 +48,13 @@ describe("procedures", () => {
 
   it("reports a defect as INTERNAL_SERVER_ERROR without its message", async () => {
     await expect(createClient().defect.query()).rejects.toMatchObject({
+      message: "Internal server error",
+      data: { code: "INTERNAL_SERVER_ERROR" },
+    });
+  });
+
+  it("reports an error thrown outside an Effect without its message", async () => {
+    await expect(createClient().thrown.query()).rejects.toMatchObject({
       message: "Internal server error",
       data: { code: "INTERNAL_SERVER_ERROR" },
     });

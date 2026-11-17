@@ -31,7 +31,11 @@ const t = initTRPC.context<RequestContext>().create({
     const fieldErrors: Partial<Record<string, string[]>> | null =
       error.cause instanceof ZodError ? flattenError(error.cause).fieldErrors : null;
 
-    return { ...shape, data: { ...shape.data, fieldErrors } };
+    // tRPC copies the message of anything thrown outside `ctx.run` into the
+    // response.
+    const message = shape.data.code === "INTERNAL_SERVER_ERROR" ? "Internal server error" : shape.message;
+
+    return { ...shape, message, data: { ...shape.data, fieldErrors } };
   },
 });
 

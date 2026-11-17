@@ -41,6 +41,9 @@ export function TasksScreen() {
       </Stack.Toolbar>
 
       <ScreenScrollView className="max-w-2xl">
+        {/* `Stack.Toolbar` renders nothing on web. */}
+        {process.env.EXPO_OS === "web" && <Button onPress={() => router.push("/tasks/new")}>New task</Button>}
+
         {tasks.isPending ? (
           <Spinner className="self-center" />
         ) : tasks.isError ? (

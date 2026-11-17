@@ -7,7 +7,8 @@ export default defineConfig({
   preset: "cloudflare_module",
   compatibilityDate: "2026-11-01",
   routeRules: {
-    // The app on web runs from another origin in development.
+    // The app on web calls the API from another origin. The API reads no
+    // cookies, so any origin may call it.
     "/api/**": { cors: true },
   },
 });

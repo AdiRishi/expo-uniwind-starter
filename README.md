@@ -129,6 +129,8 @@ The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so 
 
 3. Run `pnpm fix` to format the files you edited, then run `pnpm check`, `pnpm test`, and `pnpm build`.
 
+Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and the `pressHeaderButton` helper in `apps/mobile/src/test/render-app.tsx`. Keep them if your app will have forms and header buttons. Otherwise remove the three packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper.
+
 Keep `apps/server/migrations/.gitkeep`. Wrangler and the server's tests fail when the `migrations/` folder is missing, and git does not keep an empty folder.
 
 When you add your first feature to an empty `services.ts`, replace `Layer.empty` with the feature's in-memory layer. Combine several with `Layer.mergeAll`.

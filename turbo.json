@@ -2,7 +2,10 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "globalDependencies": [".node-version", "pnpm-workspace.yaml"],
-  "globalEnv": ["CI", "NODE_ENV", "TZ"],
+  "globalEnv": ["NODE_ENV", "TZ"],
+  // Tools read `CI` to turn off prompts and watch modes. Passing it through
+  // without hashing it lets CI and local runs share cache entries.
+  "globalPassThroughEnv": ["CI"],
   "remoteCache": {
     "apiUrl": "https://turbo-cache.adishwar-rishi.com",
     "teamId": "team_expo_uniwind_starter",
@@ -24,7 +27,7 @@
     },
     "lint": {
       "dependsOn": ["transit", "typegen"],
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json", "$TURBO_ROOT$/tooling/oxlint/**"],
       "outputs": []
     },
     "test": {
