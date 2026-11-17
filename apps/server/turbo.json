@@ -1,0 +1,24 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "extends": ["//"],
+  "tasks": {
+    "typegen": {
+      // `wrangler types` also types the vars in `.dev.vars` and `.env` files.
+      "inputs": ["wrangler.jsonc", ".dev.vars*", ".env*"],
+      "outputs": ["worker-configuration.d.ts"]
+    },
+    "build": {
+      "env": ["NITRO_PRESET"],
+      // `.wrangler/deploy/config.json` points `wrangler deploy` at the
+      // generated `.output/server/wrangler.json`.
+      "outputs": [".output/**", ".wrangler/deploy/config.json"]
+    },
+    "test": {
+      // The integration tests run the Worker that `build` writes.
+      "dependsOn": ["$TURBO_EXTENDS$", "build"]
+    },
+    "deploy": {
+      "passThroughEnv": ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"]
+    }
+  }
+}
