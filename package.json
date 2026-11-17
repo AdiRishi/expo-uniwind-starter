@@ -9,7 +9,7 @@
     "deploy": "dotenv -e .env.turbo.local -- turbo run deploy",
     "dev": "dotenv -e .env.turbo.local -- turbo run dev",
     "dev:setup": "pnpm install && dotenv -e .env.turbo.local -- turbo run typegen",
-    "fix": "dotenv -e .env.turbo.local -- turbo run typegen && oxlint --fix && oxfmt",
+    "fix": "dotenv -e .env.turbo.local -- turbo run typegen && oxlint --disable-nested-config --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "ios": "pnpm --filter @repo/mobile ios",
