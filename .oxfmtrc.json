@@ -22,10 +22,19 @@
     ".agents/**",
     ".claude/**",
     ".repos/**",
+    "tooling/oxlint/anti-slop/**",
     "**/expo-env.d.ts",
     "**/uniwind-types.d.ts",
     "**/worker-configuration.d.ts",
     "pnpm-lock.yaml",
     "skills-lock.json"
+  ],
+  "overrides": [
+    {
+      // Nitro's build reads this file with a JSONC parser that rejects
+      // trailing commas.
+      "files": ["**/wrangler.jsonc"],
+      "options": { "trailingComma": "none" }
+    }
   ]
 }

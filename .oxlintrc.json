@@ -3,6 +3,12 @@
   // `plugins` replaces oxlint's default set, so the defaults (eslint,
   // typescript, unicorn, oxc) are listed again before the opt-in ones.
   "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "react"],
+  "jsPlugins": [
+    {
+      "name": "anti-slop-effect",
+      "specifier": "./tooling/oxlint/anti-slop/effect/index.ts"
+    }
+  ],
   "categories": {
     "correctness": "error"
   },
@@ -97,7 +103,7 @@
           {
             "patterns": [
               {
-                "regex": "^(@repo/(server|mobile)|cloudflare:|@cloudflare/|nitro(/|$)|h3(/|$)|wrangler(/|$)|react(-native)?(/|$)|expo)",
+                "regex": "^(@repo/(server|mobile)|cloudflare:|@cloudflare/|@effect/sql-|nitro(/|$)|h3(/|$)|wrangler(/|$)|react(-native)?(/|$)|expo)",
                 "message": "@repo/api depends on @repo/contracts, @trpc/server, and effect only. Platform code belongs in the host that provides the layer."
               }
             ]
@@ -110,11 +116,42 @@
               "Env": "@repo/api has no Worker bindings. Declare what a service needs and let the host's layer supply it."
             }
           }
-        ]
+        ],
+        "anti-slop-effect/no-manual-effect-error-tag": "error",
+        "anti-slop-effect/no-manual-tag-comparison": "error",
+        "anti-slop-effect/no-manual-tagged-construction": "error",
+        "anti-slop-effect/no-service-constructor-imports": "error",
+        "anti-slop-effect/prefer-effect-match": "error"
       }
     },
     {
       "files": ["apps/server/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^(@repo/mobile|react(-native)?(/|$)|expo)",
+                "message": "@repo/server hosts @repo/api and must not depend on app code."
+              },
+              {
+                "regex": "^(cloudflare:|@cloudflare/|@effect/sql-d1$)",
+                "message": "Cloudflare code lives in src/layers/. routes/api/trpc/[...path].ts selects the host's layer."
+              }
+            ]
+          }
+        ],
+        "anti-slop-effect/no-manual-effect-error-tag": "error",
+        "anti-slop-effect/no-manual-tag-comparison": "error",
+        "anti-slop-effect/no-manual-tagged-construction": "error",
+        "anti-slop-effect/no-service-constructor-imports": "error",
+        "anti-slop-effect/prefer-effect-match": "error"
+      }
+    },
+    {
+      // The Cloudflare layers and the tests that run them in workerd.
+      "files": ["apps/server/src/layers/**", "apps/server/**/*.test.ts", "apps/server/vitest.*"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -131,7 +168,28 @@
     },
     {
       "files": ["apps/mobile/**"],
+      "jsPlugins": [{ "name": "expo", "specifier": "eslint-plugin-expo" }],
       "rules": {
+        "expo/no-dynamic-env-var": "error",
+        "expo/no-env-var-destructuring": "error",
+        "expo/use-dom-exports": "error",
+        // React Hooks and React Compiler rules, as eslint-plugin-react-hooks
+        // enables them in its recommended config.
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "warn",
+        "react/static-components": "error",
+        "react/use-memo": "error",
+        "react/void-use-memo": "error",
+        "react/preserve-manual-memoization": "error",
+        "react/incompatible-library": "warn",
+        "react/immutability": "error",
+        "react/globals": "error",
+        "react/refs": "error",
+        "react/set-state-in-effect": "error",
+        "react/error-boundaries": "error",
+        "react/purity": "error",
+        "react/set-state-in-render": "error",
+        "react/unsupported-syntax": "warn",
         "no-restricted-imports": [
           "error",
           {
@@ -154,7 +212,7 @@
     },
     {
       // App tests run under Jest and may run the real router in-process.
-      "files": ["apps/mobile/**/*.test.{ts,tsx}"],
+      "files": ["apps/mobile/**/*.test.{ts,tsx}", "apps/mobile/src/test/**", "apps/mobile/jest.*"],
       "plugins": ["jest"],
       "env": {
         "jest": true
@@ -174,5 +232,11 @@
       }
     }
   ],
-  "ignorePatterns": [".agents/**", ".claude/**", ".repos/**", "**/worker-configuration.d.ts"]
+  "ignorePatterns": [
+    ".agents/**",
+    ".claude/**",
+    ".repos/**",
+    "tooling/oxlint/anti-slop/**",
+    "**/worker-configuration.d.ts"
+  ]
 }

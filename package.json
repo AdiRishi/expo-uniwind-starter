@@ -20,7 +20,9 @@
     "typecheck": "dotenv -e .env.turbo.local -- turbo run typecheck"
   },
   "devDependencies": {
+    "@oxlint/plugins": "catalog:",
     "dotenv-cli": "catalog:",
+    "eslint-plugin-expo": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
