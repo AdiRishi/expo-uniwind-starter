@@ -19,12 +19,13 @@ export class TaskRepo extends Context.Service<
     Effect.sync(() => {
       const tasks = new Map<string, Task>();
 
-      const list = Effect.sync(() => Array.from(tasks.values()).reverse());
+      const list = Effect.sync(() => Array.from(tasks.values()).reverse()).pipe(Effect.withSpan("TaskRepo.list"));
 
-      const insert = (task: Task) =>
+      const insert = Effect.fn("TaskRepo.insert")((task: Task) =>
         Effect.sync(() => {
           tasks.set(task.id, task);
-        });
+        }),
+      );
 
       const toggle = Effect.fn("TaskRepo.toggle")(function* (id: string) {
         const task = tasks.get(id);

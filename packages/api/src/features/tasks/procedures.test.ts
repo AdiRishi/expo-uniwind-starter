@@ -2,7 +2,7 @@ import { createTRPCClient, httpLink } from "@trpc/client";
 import { Effect, Layer } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createFetchHandler, TaskRepo, type AppRouter } from "../../index";
+import { createFetchHandler, TaskNotFoundError, TaskRepo, type AppRouter } from "../../index";
 
 const createClient = (layer: Layer.Layer<TaskRepo> = TaskRepo.layerMemory) => {
   const handler = createFetchHandler(layer, "/api/trpc");
@@ -90,6 +90,15 @@ describe("tasks", () => {
     await expect(client.tasks.delete.mutate({ id: "missing" })).rejects.toMatchObject(notFound);
   });
 
+  it("sends no stack trace to clients", async () => {
+    const client = createClient();
+
+    const error = await client.tasks.toggle.mutate({ id: "missing" }).catch((caught: unknown) => caught);
+
+    expect(error).toMatchObject({ data: { code: "NOT_FOUND" } });
+    expect(error).not.toHaveProperty("data.stack");
+  });
+
   it("reports a failing repository as INTERNAL_SERVER_ERROR without its message", async () => {
     vi.spyOn(console, "error").mockImplementation(() => undefined);
     const defect = Effect.die(new Error("D1_ERROR: no such table: tasks"));
@@ -105,5 +114,29 @@ describe("tasks", () => {
       message: "Internal server error",
       data: { code: "INTERNAL_SERVER_ERROR" },
     });
+  });
+
+  it("interrupts the work of a request the client cancels", async () => {
+    const started = Promise.withResolvers<void>();
+    const interrupted = Promise.withResolvers<void>();
+    const hangingList = Effect.sync(() => started.resolve()).pipe(
+      Effect.andThen(Effect.never),
+      Effect.onInterrupt(() => Effect.sync(() => interrupted.resolve())),
+    );
+    const hangingRepo = Layer.succeed(TaskRepo)({
+      list: hangingList,
+      insert: () => Effect.void,
+      toggle: (id) => Effect.fail(new TaskNotFoundError({ id })),
+      remove: (id) => Effect.fail(new TaskNotFoundError({ id })),
+    });
+    const client = createClient(hangingRepo);
+    const controller = new AbortController();
+
+    const request = client.tasks.list.query(undefined, { signal: controller.signal });
+    await started.promise;
+    controller.abort();
+
+    await expect(request).rejects.toMatchObject({ data: { code: "CLIENT_CLOSED_REQUEST" } });
+    await expect(interrupted.promise).resolves.toBeUndefined();
   });
 });
