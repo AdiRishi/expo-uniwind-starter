@@ -1,8 +1,24 @@
 packages:
   - apps/*
-  - servers/*
   - packages/*
+  - scripts
 
-allowBuilds:
-  esbuild: true
-  unrs-resolver: true
+# `pnpm add` records new dependencies in the catalog and rejects versions
+# outside an existing entry.
+catalogMode: strict
+
+catalog:
+  "@trpc/client": 11.28.3
+  "@trpc/server": 11.28.3
+  "@types/node": 26.6.6
+  dotenv-cli: 11.1.0
+  effect: 4.1.4
+  oxfmt: 0.78.0
+  oxlint: 1.93.0
+  oxlint-tsgolint: 7.0.2007
+  turbo: 2.11.11
+  typescript: ~6.0.3
+  vitest: 5.1.0
+  zod: 4.6.7
+
+minimumReleaseAgeStrict: true

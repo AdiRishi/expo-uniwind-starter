@@ -1,33 +1,33 @@
 {
   "name": "expo-uniwind-starter",
-  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "pnpm run compile && pnpm --filter @repo/mobile start --clear",
-    "prebuild": "pnpm run compile && pnpm --filter @repo/mobile exec expo prebuild --clean",
-    "android": "pnpm run compile && pnpm --filter @repo/mobile android",
-    "ios": "pnpm run compile && pnpm --filter @repo/mobile ios",
-    "web": "pnpm run compile && pnpm --filter @repo/mobile web",
-    "compile": "turbo run compile",
-    "lint": "pnpm run lint:app && pnpm run lint:server",
-    "lint:app": "turbo run lint --filter=@repo/mobile",
-    "lint:server": "turbo run lint --filter=@repo/api --filter=@repo/rpc --filter=@repo/contracts",
-    "test": "pnpm run test:app && pnpm run test:server",
-    "test:app": "turbo run test --filter=@repo/mobile",
-    "test:server": "turbo run test --filter=@repo/api",
-    "typecheck": "turbo run typecheck",
+    "android": "pnpm --filter @repo/mobile android",
+    "build": "dotenv -e .env.turbo.local -- turbo run build",
+    "check": "dotenv -e .env.turbo.local -- turbo run lint typecheck && oxfmt --check",
+    "deploy": "dotenv -e .env.turbo.local -- turbo run deploy",
+    "dev": "dotenv -e .env.turbo.local -- turbo run dev",
+    "dev:setup": "pnpm install && dotenv -e .env.turbo.local -- turbo run typegen",
+    "fix": "dotenv -e .env.turbo.local -- turbo run typegen && oxlint --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "check": "pnpm run lint && pnpm run format:check && pnpm run typecheck",
-    "rename": "tsx scripts/rename-project.ts",
-    "server:dev": "pnpm run compile && pnpm --filter @repo/api dev",
-    "server:build": "turbo run build --filter @repo/api"
+    "ios": "pnpm --filter @repo/mobile ios",
+    "lint": "dotenv -e .env.turbo.local -- turbo run lint",
+    "rename": "node scripts/rename-project.ts",
+    "sync:repos": "node scripts/sync-reference-repos.ts",
+    "test": "dotenv -e .env.turbo.local -- turbo run test",
+    "typecheck": "dotenv -e .env.turbo.local -- turbo run typecheck"
   },
   "devDependencies": {
-    "oxfmt": "^0.62.0",
-    "tsx": "^4.23.10",
-    "turbo": "^2.10.8"
+    "dotenv-cli": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "turbo": "catalog:"
   },
-  "packageManager": "pnpm@11.20.0"
+  "engines": {
+    "node": "^26"
+  },
+  "packageManager": "pnpm@12.21.0"
 }

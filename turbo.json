@@ -1,51 +1,49 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": [
-    "package.json",
-    "pnpm-lock.yaml",
-    "pnpm-workspace.yaml",
-    "packages/typescript-config/base.json"
-  ],
-  "globalEnv": ["CI", "NODE_ENV"],
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "globalDependencies": [".node-version", "pnpm-workspace.yaml"],
+  "globalEnv": ["CI", "NODE_ENV", "TZ"],
+  "remoteCache": {
+    "apiUrl": "https://turbo-cache.adishwar-rishi.com",
+    "teamId": "team_expo_uniwind_starter",
+    "signature": true
+  },
   "tasks": {
-    "compile": {
-      "dependsOn": ["^compile"],
-      "outputs": ["dist/**"]
+    // Has no script anywhere. Depending on it puts the source of every
+    // dependency package into a task's hash without ordering tasks across
+    // packages.
+    "transit": {
+      "dependsOn": ["^transit"]
     },
-    "@repo/typescript-config#compile": {
+    "typegen": {
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^compile"],
+      "dependsOn": ["transit", "typegen"],
       "outputs": []
     },
     "lint": {
-      "dependsOn": ["^compile"],
+      "dependsOn": ["transit", "typegen"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json"],
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^compile"],
-      "outputs": ["coverage/**"]
-    },
-    "@repo/mobile#test": {
-      "dependsOn": ["^compile"],
-      "outputs": ["coverage/**"],
-      // Babel inlines EXPO_PUBLIC_* into the bundle, so they belong in the cache key.
-      // Declare any new EXPO_PUBLIC_* variable here too.
-      "env": ["EXPO_OS", "EXPO_PUBLIC_API_URL"]
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": []
     },
     "build": {
-      "dependsOn": ["^compile"],
-      "outputs": ["dist/**", ".output/**"]
-    },
-    "@repo/api#build": {
-      "dependsOn": ["^compile"],
-      "outputs": [".output/**"]
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": []
     },
     "dev": {
       "cache": false,
-      "persistent": true,
-      "dependsOn": ["^compile"]
+      "persistent": true
+    },
+    "deploy": {
+      "cache": false,
+      "dependsOn": ["build"]
     }
   }
 }

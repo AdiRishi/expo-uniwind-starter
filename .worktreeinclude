@@ -1,0 +1,4 @@
+# Gitignored files copied into each new worktree: by Claude Code itself, and by
+# the Setup script in t3.json for T3 Code.
+.env.turbo.local
+apps/*/.env*
