@@ -3,16 +3,11 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    }
+    ".": "./src/index.ts"
   },
   "scripts": {
-    "compile": "tsc -p tsconfig.json",
-    "build": "pnpm run compile",
-    "lint": "oxlint .",
-    "typecheck": "tsc --noEmit -p tsconfig.json"
+    "lint": "oxlint",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "zod": "catalog:"

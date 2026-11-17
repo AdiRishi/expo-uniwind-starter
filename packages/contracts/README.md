@@ -1,16 +1,9 @@
 # @repo/contracts
 
-The shape of data crossing the boundary between the app and the server: procedure input
-schemas, and the payload types those procedures return.
+Zod schemas and payload types for data that crosses between the app and the server. The server validates procedure input with these schemas, and the app builds its forms from the same ones, so the two cannot drift apart.
 
-The test for whether something belongs here is "do both sides have to agree on this?"
-`createTaskSchema` qualifies — the server validates input with it and the app builds its
-form against it, so declaring it twice is how a client starts accepting input the server
-rejects. Business rules that would still exist with no API at all are not contracts;
-give those their own package when you have some.
+Put a schema or type here only when both sides must agree on it. A business rule that would still exist without an API belongs in its own package.
 
-Keep it platform-free: no Expo, React Native, Nitro, or tRPC imports. Pure types and
-schemas only, so both workspaces can consume it without dragging in each other's runtime.
+The package depends on Zod only. Lint rejects imports from other workspace packages, tRPC, Effect, and platform modules.
 
-It is a compiled internal package. Root scripts run `pnpm run compile` through Turbo
-before workflows that depend on it.
+It is a source package. `exports` points at `src/index.ts`, and each consumer compiles it with its own toolchain, so it has no build step.
