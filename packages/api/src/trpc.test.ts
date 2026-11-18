@@ -12,7 +12,7 @@ const fixtureRouter = (hanging: Effect.Effect<never>) =>
     rename: publicProcedure
       .input(z.object({ name: z.string().min(1, "Name is required") }))
       .mutation(({ input }) => input.name),
-    defect: publicProcedure.query(({ ctx }) => ctx.run(Effect.die(new Error("D1_ERROR: no such table: users")))),
+    defect: publicProcedure.query(({ ctx }) => ctx.run(Effect.die(new Error("SQLITE_ERROR: no such table: users")))),
     thrown: publicProcedure.query(() => {
       throw new Error("connect ECONNREFUSED 10.0.0.5:5432");
     }),

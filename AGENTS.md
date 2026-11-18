@@ -7,7 +7,7 @@ This repo is a starter for mobile projects: an Expo app and a tRPC API that runs
 1. A screen in `apps/mobile/src/screens/` calls a procedure through `useTRPC()` from `apps/mobile/src/lib/trpc.ts`.
 2. The tRPC client sends the request to `/api/trpc`. In `apps/server`, `routes/api/trpc/[...path].ts` serves it with `createFetchHandler` from `@repo/api`.
 3. The procedure in `packages/api/src/features/<feature>/procedures.ts` runs an Effect with `ctx.run`. The Effect reads services such as `TaskRepo` and fails only with tagged errors that `errorResponses` in `packages/api/src/trpc.ts` maps to tRPC codes.
-4. The host supplies those services as a layer: `apps/server/src/layers/cloudflare.ts` with D1 in the Worker, and `layerMemory` from `packages/api/src/services.ts` in tests.
+4. The host supplies those services as a layer. The server and the tests both pass `layerMemory` from `packages/api/src/services.ts`, which keeps data in memory. A project that adds a database writes its own layer and passes it in `apps/server/routes/api/trpc/[...path].ts`.
 
 A feature lives in one folder per package, plus the lines in `router.ts`, `services.ts`, `trpc.ts`, and `index.ts` that mount it. The README's Tasks section lists every file. Tests of shared code use their own fixtures, never a feature, so deleting a feature leaves them passing.
 
@@ -15,7 +15,7 @@ A feature lives in one folder per package, plus the lines in `router.ts`, `servi
 
 - `@repo/contracts` (`packages/contracts`) holds the Zod schemas and types that the app and the API share. It depends on Zod only.
 - `@repo/api` (`packages/api`) holds the tRPC router and the Effect services behind it. It runs on any host, so platform code such as `cloudflare:*`, Nitro, Node built-ins, `process`, and Worker `Env` types stays out of it.
-- `@repo/server` (`apps/server`) is the Nitro host. It mounts the router and provides the Cloudflare layers.
+- `@repo/server` (`apps/server`) is the Nitro host. It mounts the router and chooses the layer that provides its services.
 - `@repo/mobile` (`apps/mobile`) is the Expo app. It imports `@repo/contracts` at runtime, imports only types from `@repo/api`, and reaches the server over HTTP. Its tests may run the real router in-process.
 
 The package overrides in `.oxlintrc.json` enforce these directions. Shared packages are source packages: `exports` point at `src/`, and each consumer compiles them with its own toolchain, so they have no build step or `dist`. Shared UI lives in `apps/mobile/src/components/`.
@@ -29,11 +29,9 @@ The root `package.json` scripts run Turbo across every package. These are the on
 ```bash
 pnpm exec turbo run lint typecheck test --filter=@repo/server   # one package, with typegen and builds it needs
 pnpm run deploy                                                   # `pnpm deploy` is a pnpm built-in, not this script
-pnpm --filter @repo/server exec wrangler d1 migrations create DB <message>
 ```
 
 - Server tests run the Worker that `nitro build` writes to `apps/server/.output/`. Turbo builds it first. A bare `vitest` in `apps/server` tests the previous build.
-- Migrations in `apps/server/migrations/` are forward-only. Add the next numbered file. D1 records applied migrations by name, so an edited migration never runs again on a database that applied it.
 - Add a dependency with `pnpm add <package> --filter <workspace>`. With `catalogMode: strict`, pnpm records its version in the `pnpm-workspace.yaml` catalog. In `apps/mobile`, use `pnpm expo install` so the version matches the Expo SDK. pnpm refuses versions published less than a day ago.
 - Without `.env.turbo.local`, Turbo prints `WARNING artifact signature error` and uses only the local cache. The warning is expected.
 

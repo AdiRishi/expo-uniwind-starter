@@ -9,8 +9,6 @@ catalogMode: strict
 
 catalog:
   "@cloudflare/vitest-plugin": 1.8.2
-  "@effect/sql-d1": 4.1.4
-  "@effect/vitest": 4.1.4
   "@expo/material-symbols": 0.1.1
   "@expo/ui": ~58.0.28
   "@oxlint/plugins": 1.93.0

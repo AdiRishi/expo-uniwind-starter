@@ -4,22 +4,18 @@
   "type": "module",
   "scripts": {
     "build": "nitro build",
-    "db:migrate": "wrangler d1 migrations apply DB --local --config wrangler.jsonc",
-    "deploy": "wrangler d1 migrations apply DB --remote --config wrangler.jsonc && wrangler deploy",
-    "dev": "pnpm run db:migrate && nitro dev",
+    "deploy": "wrangler deploy",
+    "dev": "nitro dev",
     "lint": "oxlint",
     "test": "vitest run",
     "typecheck": "tsc",
     "typegen": "wrangler types --config wrangler.jsonc"
   },
   "dependencies": {
-    "@effect/sql-d1": "catalog:",
-    "@repo/api": "workspace:*",
-    "effect": "catalog:"
+    "@repo/api": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "catalog:",
-    "@effect/vitest": "catalog:",
     "@repo/typescript-config": "workspace:*",
     "miniflare": "catalog:",
     "nitro": "catalog:",

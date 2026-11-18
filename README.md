@@ -1,11 +1,11 @@
 # Expo Uniwind Starter
 
-A starter for mobile apps: an Expo app styled with Uniwind and HeroUI Native, and a tRPC API that runs on Cloudflare Workers, in one pnpm and Turborepo monorepo. One example feature, Tasks, goes through every layer from a screen to a D1 database.
+A starter for mobile apps: an Expo app styled with Uniwind and HeroUI Native, and a tRPC API that runs on Cloudflare Workers, in one pnpm and Turborepo monorepo. One example feature, Tasks, goes through every layer from a screen to an Effect service on the server.
 
 ## What it contains
 
 - `apps/mobile`: Expo SDK 58 with React Native 0.88 and React 19.3. Expo Router with native tabs, native headers, typed routes, and the React Compiler. Uniwind (Tailwind CSS 4) and HeroUI Native for UI. TanStack Query, TanStack Form, and a tRPC client. Development, preview, and production variants that install side by side.
-- `apps/server`: a Nitro 3 server that deploys to Cloudflare Workers and stores data in D1.
+- `apps/server`: a Nitro 3 server that deploys to Cloudflare Workers. It keeps data in memory and uses no Cloudflare resources.
 - `packages/api`: the tRPC 11 router, with Effect v4 services behind each procedure.
 - `packages/contracts`: Zod schemas shared by the app's forms and the API's inputs.
 - Tooling: TypeScript 6, Oxlint (type-aware, including Expo's rules), Oxfmt, Jest with React Native Testing Library for the app, Vitest in workerd for the server, Turborepo with a remote cache, and GitHub Actions CI.
@@ -40,7 +40,7 @@ A starter for mobile apps: an Expo app styled with Uniwind and HeroUI Native, an
    pnpm dev
    ```
 
-   The API listens on `http://localhost:3000` with a local D1 database, so you need no Cloudflare account. Open the installed app in the simulator. The Tasks tab now loads.
+   The API listens on `http://localhost:3000` and keeps tasks in memory, so you need no Cloudflare account. Open the installed app in the simulator. The Tasks tab now loads.
 
 You rebuild with `pnpm ios` or `pnpm android` only after you add a library with native code or change `apps/mobile/app.config.ts`. Day to day, `pnpm dev` is enough.
 
@@ -78,8 +78,6 @@ apps/
     src/global.css        theme tokens and breakpoints
   server/                 Nitro host for Cloudflare Workers (@repo/server)
     routes/api/trpc/      serves the API at /api/trpc
-    src/layers/           Cloudflare implementations of the API's services
-    migrations/           D1 migrations
     wrangler.jsonc        Worker name and bindings
 packages/
   api/                    tRPC router and Effect services (@repo/api)
@@ -97,12 +95,12 @@ The shared packages have no build step. Each app compiles them from source, so a
    - `router.ts` adds the procedures to `appRouter`.
    - `services.ts` sets `layerMemory`, the in-memory layer for every service, to `TaskRepo.layerMemory`. `ApiServices`, the services a host's layer must provide, is the type of what `layerMemory` provides.
    - `trpc.ts` maps `TaskNotFoundError` to a `NOT_FOUND` response in `errorResponses`.
-3. `apps/server/src/layers/tasks/task-repo-sql.ts` implements `TaskRepo` on the D1 table from `apps/server/migrations/0001_create_tasks.sql`. `apps/server/src/layers/cloudflare.ts` provides it to the router with the D1 client.
+3. `apps/server/routes/api/trpc/[...path].ts` serves the router with `layerMemory`, so the server stores tasks in memory.
 4. `apps/mobile/src/app/(tabs)/tasks/` holds the routes, and `apps/mobile/src/screens/tasks/` holds the list and the new-task form sheet. They call the API through `useTRPC()` from `apps/mobile/src/lib/trpc.ts`.
 
 A procedure that fails with a tagged error that has no entry in `errorResponses` does not compile. A host whose layer lacks a service in `ApiServices` does not compile either.
 
-Tests sit next to each file. The app's tests run the real router in-process with `layerMemory` through `apps/mobile/src/test/render-app.tsx`, and the server's tests run the built Worker against a local D1 database. The tests of the shared code use their own fixtures and keep passing without Tasks: `packages/api/src/trpc.test.ts` for error handling, `apps/server/routes/api/trpc/[...path].test.ts` for routing and CORS, and `apps/mobile/src/lib/trpc-error.test.ts` for the error messages the app shows.
+Tests sit next to each file. The app's tests run the real router in-process with `layerMemory` through `apps/mobile/src/test/render-app.tsx`, and the server's tests run the built Worker in workerd. The tests of the shared code use their own fixtures and keep passing without Tasks: `packages/api/src/trpc.test.ts` for error handling, `apps/server/routes/api/trpc/[...path].test.ts` for routing and CORS, and `apps/mobile/src/lib/trpc-error.test.ts` for the error messages the app shows.
 
 ### Remove the example
 
@@ -112,8 +110,6 @@ The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so 
 
    - `packages/contracts/src/task.ts`
    - `packages/api/src/features/tasks/`
-   - `apps/server/src/layers/tasks/`
-   - `apps/server/migrations/0001_create_tasks.sql`, if you have not deployed yet. After a deploy, keep it and add a migration that drops the `tasks` table.
    - `apps/mobile/src/app/(tabs)/tasks/`
    - `apps/mobile/src/screens/tasks/`
 
@@ -124,14 +120,11 @@ The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so 
    - `packages/api/src/router.ts`: the `tasksRouter` import and the `tasks` entry.
    - `packages/api/src/trpc.ts`: the `TaskNotFoundError` entry in `errorResponses`.
    - `packages/api/src/services.ts`: the `TaskRepo` import. Set `layerMemory` to `Layer.empty`.
-   - `apps/server/src/layers/cloudflare.ts`: the `Layer` and `TaskRepoSql` imports. Set `CloudflareServices` to `D1Client.layer({ db: env.DB })`.
    - `apps/mobile/src/app/(tabs)/_layout.tsx`: the `tasks` trigger.
 
 3. Run `pnpm fix` to format the files you edited, then run `pnpm check`, `pnpm test`, and `pnpm build`.
 
 Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and the `pressHeaderButton` helper in `apps/mobile/src/test/render-app.tsx`. Keep them if your app will have forms and header buttons. Otherwise remove the three packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper.
-
-Keep `apps/server/migrations/.gitkeep`. Wrangler and the server's tests fail when the `migrations/` folder is missing, and git does not keep an empty folder.
 
 When you add your first feature to an empty `services.ts`, replace `Layer.empty` with the feature's in-memory layer. Combine several with `Layer.mergeAll`.
 
@@ -151,7 +144,7 @@ When you add your first feature to an empty `services.ts`, replace `Layer.empty`
    pnpm rename my-app
    ```
 
-   The script replaces the starter's name in every file in the repository. That covers the package name, the app's name, slug, and URL scheme, the bundle identifier and Android package (`com.arishi.myapp`), the Worker and D1 database names, the Turbo remote cache `teamId`, and this README's title.
+   The script replaces the starter's name in every file in the repository. That covers the package name, the app's name, slug, and URL scheme, the bundle identifier and Android package (`com.arishi.myapp`), the Worker's name, the Turbo remote cache `teamId`, and this README's title.
 
 3. To use your own reverse-domain prefix, change `BUNDLE_ID` in `apps/mobile/app.config.ts`. Do it before your first store build, because the stores do not let you change it afterward.
 4. Replace the icons and the splash image in `apps/mobile/assets/`.
@@ -169,6 +162,12 @@ Fill in `TURBO_TOKEN` and `TURBO_REMOTE_CACHE_SIGNATURE_KEY`. The file is gitign
 
 Without the file, every command still works with the local cache only. Turbo prints `WARNING artifact signature error` because it cannot sign artifacts. To use a different cache server, change `apiUrl`. To turn off remote caching, delete the `remoteCache` block.
 
+## Store data in a database
+
+The server passes `layerMemory` to `createFetchHandler` in `apps/server/routes/api/trpc/[...path].ts`. Each service in that layer keeps its data in a variable, so the data is gone when the server restarts. A deployed Worker can also run as several instances, and each instance has its own copy.
+
+To keep data, write a layer that provides the same services from your database, and pass it in place of `layerMemory`. The procedures and the app do not change. For `TaskRepo`, that is a `Layer.effect(TaskRepo, ...)` whose methods run queries. On Cloudflare, add the binding, such as a D1 database, to `apps/server/wrangler.jsonc`, and run `pnpm exec turbo run typegen` to type it. The layer's type must provide every service in `ApiServices`, or the server does not compile.
+
 ## Deploy the server to Cloudflare
 
 1. Sign in to Cloudflare. Alternatively, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in your environment.
@@ -177,14 +176,7 @@ Without the file, every command still works with the local cache only. Turbo pri
    pnpm --filter @repo/server exec wrangler login
    ```
 
-2. Create the D1 database with the `database_name` from `apps/server/wrangler.jsonc`:
-
-   ```sh
-   pnpm --filter @repo/server exec wrangler d1 create my-app
-   ```
-
-3. Copy the `database_id` that the command prints into `apps/server/wrangler.jsonc`.
-4. Build the Worker, apply the migrations to the remote database, and deploy:
+2. Build the Worker and deploy it:
 
    ```sh
    pnpm run deploy

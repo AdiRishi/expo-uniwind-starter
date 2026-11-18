@@ -2,16 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "expo-uniwind-starter-server",
   // Nitro writes `main`, `assets`, and the bundling rules into the generated
-  // `.output/server/wrangler.json`, which `wrangler deploy` reads.
-  "compatibility_date": "2026-11-01",
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "expo-uniwind-starter",
-      // PLACEHOLDER: replace with the id that `wrangler d1 create expo-uniwind-starter`
-      // prints before the first deploy. Local dev and tests never read it.
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
-    }
-  ]
+  // `.output/server/wrangler.json`, which `wrangler deploy` reads. Add bindings
+  // such as a D1 database here.
+  "compatibility_date": "2026-11-01"
 }

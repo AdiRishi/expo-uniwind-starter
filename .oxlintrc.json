@@ -134,10 +134,6 @@
               {
                 "regex": "^(@repo/mobile|react(-native)?(/|$)|expo)",
                 "message": "@repo/server hosts @repo/api and must not depend on app code."
-              },
-              {
-                "regex": "^(cloudflare:|@cloudflare/|@effect/sql-d1$)",
-                "message": "Cloudflare code lives in src/layers/. routes/api/trpc/[...path].ts selects the host's layer."
               }
             ]
           }
@@ -147,23 +143,6 @@
         "anti-slop-effect/no-manual-tagged-construction": "error",
         "anti-slop-effect/no-service-constructor-imports": "error",
         "anti-slop-effect/prefer-effect-match": "error"
-      }
-    },
-    {
-      // The Cloudflare layers and the tests that run them in workerd.
-      "files": ["apps/server/src/layers/**", "apps/server/**/*.test.ts", "apps/server/vitest.*"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^(@repo/mobile|react(-native)?(/|$)|expo)",
-                "message": "@repo/server hosts @repo/api and must not depend on app code."
-              }
-            ]
-          }
-        ]
       }
     },
     {

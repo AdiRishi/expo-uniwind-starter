@@ -2,8 +2,7 @@ import { defineConfig } from "nitro";
 
 export default defineConfig({
   serverDir: "./",
-  // `NITRO_PRESET` overrides this. Another host also needs its own layer in
-  // `src/layers/` selected in `routes/api/trpc/[...path].ts`.
+  // `NITRO_PRESET` overrides this.
   preset: "cloudflare_module",
   compatibilityDate: "2026-11-01",
   routeRules: {

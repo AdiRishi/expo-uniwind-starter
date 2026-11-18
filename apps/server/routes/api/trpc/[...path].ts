@@ -1,9 +1,9 @@
 import type { FetchableObject } from "nitro/h3";
 
-import { createFetchHandler } from "@repo/api";
+import { createFetchHandler, layerMemory } from "@repo/api";
 
-import { CloudflareServices } from "../../../src/layers/cloudflare";
-
+// `layerMemory` keeps data in the server's memory. Pass a layer backed by a
+// database here before you deploy.
 export default {
-  fetch: createFetchHandler(CloudflareServices, "/api/trpc"),
+  fetch: createFetchHandler(layerMemory, "/api/trpc"),
 } satisfies FetchableObject;
