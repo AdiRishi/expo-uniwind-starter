@@ -69,22 +69,23 @@ describe("tasks", () => {
     await expect(client.tasks.toggle.mutate({ id: task.id })).resolves.toEqual(task);
   });
 
-  it("deletes a task", async () => {
+  it("clears completed tasks and keeps the rest", async () => {
     const client = createClient();
     const kept = await client.tasks.create.mutate({ title: "Keep" });
-    const removed = await client.tasks.create.mutate({ title: "Remove" });
+    const done = await client.tasks.create.mutate({ title: "Done" });
+    await client.tasks.toggle.mutate({ id: done.id });
 
-    await expect(client.tasks.delete.mutate({ id: removed.id })).resolves.toEqual({
-      id: removed.id,
-    });
+    await client.tasks.clearCompleted.mutate();
+
     await expect(client.tasks.list.query()).resolves.toEqual([kept]);
   });
 
   it("reports a missing task as NOT_FOUND", async () => {
     const client = createClient();
-    const notFound = { message: "Task not found", data: { code: "NOT_FOUND" } };
 
-    await expect(client.tasks.toggle.mutate({ id: "missing" })).rejects.toMatchObject(notFound);
-    await expect(client.tasks.delete.mutate({ id: "missing" })).rejects.toMatchObject(notFound);
+    await expect(client.tasks.toggle.mutate({ id: "missing" })).rejects.toMatchObject({
+      message: "Task not found",
+      data: { code: "NOT_FOUND" },
+    });
   });
 });

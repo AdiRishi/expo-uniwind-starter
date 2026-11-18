@@ -91,7 +91,7 @@ The shared packages have no build step. Each app compiles them from source, so a
 ## How the Tasks example works
 
 1. `packages/contracts/src/task.ts` defines `createTaskSchema`, `taskIdSchema`, and the `Task` type.
-2. `packages/api/src/features/tasks/` defines the `TaskRepo` service with an in-memory layer, the `TaskNotFoundError` error, and the `tasks.list`, `tasks.create`, `tasks.toggle`, and `tasks.delete` procedures. Three files in `packages/api/src/` mount the feature:
+2. `packages/api/src/features/tasks/` defines the `TaskRepo` service with an in-memory layer, the `TaskNotFoundError` error, and the `tasks.list`, `tasks.create`, `tasks.toggle`, and `tasks.clearCompleted` procedures. Three files in `packages/api/src/` mount the feature:
    - `router.ts` adds the procedures to `appRouter`.
    - `services.ts` sets `layerMemory`, the in-memory layer for every service, to `TaskRepo.layerMemory`. `ApiServices`, the services a host's layer must provide, is the type of what `layerMemory` provides.
    - `trpc.ts` maps `TaskNotFoundError` to a `NOT_FOUND` response in `errorResponses`.
@@ -124,7 +124,7 @@ The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so 
 
 3. Run `pnpm fix` to format the files you edited, then run `pnpm check`, `pnpm test`, and `pnpm build`.
 
-Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and the `pressHeaderButton` helper in `apps/mobile/src/test/render-app.tsx`. Keep them if your app will have forms and header buttons. Otherwise remove the three packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper.
+Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, `expo-haptics`, and the `pressHeaderButton` helper in `apps/mobile/src/test/render-app.tsx`. Keep them if your app will have forms, header buttons, and haptics. Otherwise remove the packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper. The Home screen's text also mentions the Tasks tab.
 
 When you add your first feature to an empty `services.ts`, replace `Layer.empty` with the feature's in-memory layer. Combine several with `Layer.mergeAll`.
 

@@ -14,7 +14,7 @@ describe("Tasks", () => {
     const user = userEvent.setup();
     await renderApp({ initialUrl: "/tasks" });
 
-    expect(await screen.findByText("No tasks yet.")).toBeOnTheScreen();
+    expect(await screen.findByText("No tasks yet")).toBeOnTheScreen();
 
     await pressHeaderButton("New task");
     await user.press(await screen.findByRole("button", { name: "Add task" }));
@@ -28,16 +28,17 @@ describe("Tasks", () => {
     expect(screen.queryByPlaceholderText("What needs to be done?")).not.toBeOnTheScreen();
   });
 
-  test("completes a task, then deletes it", async () => {
+  test("completes a task, then clears it", async () => {
     const user = userEvent.setup();
     await renderApp({ initialUrl: "/tasks" });
     await addTask(user, "Ship it");
 
     await user.press(screen.getByRole("checkbox", { name: "Ship it" }));
     await expect(screen.findByRole("checkbox", { name: "Ship it", checked: true })).resolves.toBeOnTheScreen();
+    expect(screen.getByText("1 completed")).toBeOnTheScreen();
 
-    await user.press(screen.getByRole("button", { name: "Delete Ship it" }));
-    expect(await screen.findByText("No tasks yet.")).toBeOnTheScreen();
+    await user.press(screen.getByRole("button", { name: "Clear" }));
+    expect(await screen.findByText("No tasks yet")).toBeOnTheScreen();
   });
 
   test("says the server is unreachable instead of showing the raw error", async () => {

@@ -11,7 +11,7 @@ export class TaskRepo extends Context.Service<
     readonly list: Effect.Effect<ReadonlyArray<Task>>;
     insert(task: Task): Effect.Effect<void>;
     toggle(id: string): Effect.Effect<Task, TaskNotFoundError>;
-    remove(id: string): Effect.Effect<void, TaskNotFoundError>;
+    readonly removeCompleted: Effect.Effect<void>;
   }
 >()("@repo/api/features/tasks/TaskRepo") {
   static readonly layerMemory = Layer.effect(
@@ -37,13 +37,15 @@ export class TaskRepo extends Context.Service<
         return toggled;
       });
 
-      const remove = Effect.fn("TaskRepo.remove")(function* (id: string) {
-        if (!tasks.delete(id)) {
-          return yield* new TaskNotFoundError({ id });
+      const removeCompleted = Effect.sync(() => {
+        for (const task of tasks.values()) {
+          if (task.completed) {
+            tasks.delete(task.id);
+          }
         }
-      });
+      }).pipe(Effect.withSpan("TaskRepo.removeCompleted"));
 
-      return TaskRepo.of({ list, insert, toggle, remove });
+      return TaskRepo.of({ list, insert, toggle, removeCompleted });
     }),
   );
 }

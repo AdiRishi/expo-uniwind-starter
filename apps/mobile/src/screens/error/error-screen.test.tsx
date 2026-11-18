@@ -9,5 +9,5 @@ test("an unknown link explains itself and leads back home", async () => {
   expect(await screen.findByText("Page not found")).toBeOnTheScreen();
   await user.press(screen.getByRole("button", { name: "Go home" }));
 
-  expect(await screen.findByText("Expo Router")).toBeOnTheScreen();
+  expect(await screen.findByText("Your app starts here.")).toBeOnTheScreen();
 });

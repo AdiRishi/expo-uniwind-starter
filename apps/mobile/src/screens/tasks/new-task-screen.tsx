@@ -5,7 +5,6 @@ import { Alert } from "heroui-native/alert";
 import { Button } from "heroui-native/button";
 import { FieldError } from "heroui-native/field-error";
 import { Input } from "heroui-native/input";
-import { Label } from "heroui-native/label";
 import { Typography } from "heroui-native/text";
 import { TextField } from "heroui-native/text-field";
 import { View } from "react-native";
@@ -34,7 +33,7 @@ export function NewTaskScreen() {
   });
 
   return (
-    <View className="gap-4 px-4 pt-6 pb-safe-offset-4">
+    <View className="gap-4 px-5 pt-8 pb-safe-offset-5">
       <Typography type="h3">New task</Typography>
 
       {createTask.isError && (
@@ -51,8 +50,8 @@ export function NewTaskScreen() {
       <form.Field name="title">
         {(field) => (
           <TextField isInvalid={field.state.meta.errors.length > 0}>
-            <Label>Title</Label>
             <Input
+              accessibilityLabel="Title"
               autoFocus
               placeholder="What needs to be done?"
               returnKeyType="done"

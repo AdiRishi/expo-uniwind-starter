@@ -26,6 +26,7 @@
     "expo-constants": "catalog:",
     "expo-dev-client": "catalog:",
     "expo-font": "catalog:",
+    "expo-haptics": "catalog:",
     "expo-linking": "catalog:",
     "expo-network": "catalog:",
     "expo-router": "catalog:",

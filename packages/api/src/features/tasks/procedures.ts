@@ -29,9 +29,5 @@ export const tasksRouter = router({
     .input(taskIdSchema)
     .mutation(({ ctx, input }) => ctx.run(TaskRepo.use((repo) => repo.toggle(input.id)))),
 
-  delete: publicProcedure
-    .input(taskIdSchema)
-    .mutation(({ ctx, input }) =>
-      ctx.run(TaskRepo.use((repo) => repo.remove(input.id)).pipe(Effect.as({ id: input.id }))),
-    ),
+  clearCompleted: publicProcedure.mutation(({ ctx }) => ctx.run(TaskRepo.use((repo) => repo.removeCompleted))),
 });
