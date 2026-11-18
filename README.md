@@ -34,15 +34,15 @@ A starter for mobile apps: an Expo app styled with Uniwind and HeroUI Native, an
 
    The first native build takes several minutes. The Home tab works without the API.
 
-3. Stop that command, then start Metro and the API together:
+3. In a second terminal, start the API:
 
    ```sh
-   pnpm dev
+   pnpm dev:server
    ```
 
-   The API listens on `http://localhost:3000` and keeps tasks in memory, so you need no Cloudflare account. Open the installed app in the simulator. The Tasks tab now loads.
+   The API listens on `http://localhost:3000` and keeps tasks in memory, so you need no Cloudflare account. The Tasks tab now loads.
 
-You rebuild with `pnpm ios` or `pnpm android` only after you add a library with native code or change `apps/mobile/app.config.ts`. Day to day, `pnpm dev` is enough.
+You rebuild with `pnpm ios` or `pnpm android` only after you add a library with native code or change `apps/mobile/app.config.ts`. Day to day, `pnpm dev` starts Metro and the API together, and you open the installed app.
 
 On an Android emulator, `localhost` is the emulator itself. Run `adb reverse tcp:3000 tcp:3000`, or copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000`.
 
@@ -53,6 +53,7 @@ Run these from the repo root:
 | Command                             | What it does                                                                  |
 | ----------------------------------- | ----------------------------------------------------------------------------- |
 | `pnpm dev`                          | Starts Metro and the API server.                                              |
+| `pnpm dev:server`                   | Starts the API server alone.                                                  |
 | `pnpm ios`, `pnpm android`          | Builds and launches the development build.                                    |
 | `pnpm check`                        | Lints, typechecks, and checks formatting.                                     |
 | `pnpm test`                         | Runs every test. The server's tests build the Worker first.                   |
