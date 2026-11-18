@@ -50,18 +50,18 @@ On an Android emulator, `localhost` is the emulator itself. Run `adb reverse tcp
 
 Run these from the repo root:
 
-| Command                             | What it does                                                                  |
-| ----------------------------------- | ----------------------------------------------------------------------------- |
-| `pnpm dev`                          | Starts Metro and the API server.                                              |
-| `pnpm dev:server`                   | Starts the API server alone.                                                  |
-| `pnpm ios`, `pnpm android`          | Builds and launches the development build.                                    |
-| `pnpm check`                        | Lints, typechecks, and checks formatting.                                     |
-| `pnpm test`                         | Runs every test. The server's tests build the Worker first.                   |
-| `pnpm fix`                          | Applies lint fixes and formats every file.                                    |
-| `pnpm build`                        | Builds the server Worker.                                                     |
-| `pnpm dev:setup`                    | Installs dependencies and generates types. Run it once in a new git worktree. |
-| `pnpm run deploy`                   | Deploys the server. `pnpm deploy` is a different, built-in pnpm command.      |
-| `pnpm exec turbo run test:coverage` | Runs the app's tests with coverage.                                           |
+| Command                             | What it does                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| `pnpm dev`                          | Starts Metro and the API server.                                         |
+| `pnpm dev:server`                   | Starts the API server alone.                                             |
+| `pnpm ios`, `pnpm android`          | Builds and launches the development build.                               |
+| `pnpm check`                        | Lints, typechecks, and checks formatting.                                |
+| `pnpm test`                         | Runs every test. The server's tests build the Worker first.              |
+| `pnpm fix`                          | Applies lint fixes and formats every file.                               |
+| `pnpm build`                        | Builds the server Worker.                                                |
+| `pnpm bootstrap`                    | Prepares a new git worktree. See [Work in parallel](#work-in-parallel).  |
+| `pnpm run deploy`                   | Deploys the server. `pnpm deploy` is a different, built-in pnpm command. |
+| `pnpm exec turbo run test:coverage` | Runs the app's tests with coverage.                                      |
 
 To run tasks for one package, filter Turbo: `pnpm exec turbo run lint typecheck test --filter=@repo/mobile`.
 
@@ -163,7 +163,29 @@ cp .env.turbo.example .env.turbo.local
 
 Fill in `TURBO_TOKEN` and `TURBO_REMOTE_CACHE_SIGNATURE_KEY`. The file is gitignored, and `.worktreeinclude` copies it into new worktrees.
 
-Without the file, every command still works with the local cache only. Turbo prints `WARNING artifact signature error` because it cannot sign artifacts. To use a different cache server, change `apiUrl`. To turn off remote caching, delete the `remoteCache` block.
+Without the file, every command still works with the local cache only, and Turbo prints a remote cache warning such as `WARNING artifact signature error`. To use a different cache server, change `apiUrl`. To turn off remote caching, delete the `remoteCache` block.
+
+## Work in parallel
+
+Several checkouts can work on the repo at once, each in its own git worktree. In a new worktree, run:
+
+```sh
+pnpm bootstrap
+```
+
+The script copies the gitignored files that `.worktreeinclude` lists from the main checkout, installs dependencies, and generates types. Three tools run it for you when they create a worktree:
+
+- T3 Code runs the Setup script in `t3.json`.
+- The Codex app runs the setup script in `.codex/environments/environment.toml`.
+- Claude Code has no setup step, so `AGENTS.md` tells the agent to run it.
+
+Lint, typecheck, and tests need nothing else. Turbo shares its local cache between worktrees, so a worktree reuses the results of the main checkout.
+
+`pnpm dev` serves the API on port 3000 and Metro on port 8081. A second checkout must choose free ports, because `nitro dev` does not report that port 3000 is taken:
+
+```sh
+PORT=3001 RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
+```
 
 ## Store data in a database
 

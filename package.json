@@ -4,12 +4,12 @@
   "type": "module",
   "scripts": {
     "android": "pnpm --filter @repo/mobile android",
+    "bootstrap": "node scripts/copy-worktree-files.ts && pnpm install && dotenv -e .env.turbo.local -- turbo run typegen",
     "build": "dotenv -e .env.turbo.local -- turbo run build",
     "check": "dotenv -e .env.turbo.local -- turbo run lint typecheck && oxfmt --check",
     "deploy": "dotenv -e .env.turbo.local -- turbo run deploy",
     "dev": "dotenv -e .env.turbo.local -- turbo run dev",
     "dev:server": "pnpm --filter @repo/server dev",
-    "dev:setup": "pnpm install && dotenv -e .env.turbo.local -- turbo run typegen",
     "fix": "dotenv -e .env.turbo.local -- turbo run typegen && oxlint --disable-nested-config --fix && oxfmt",
     "format": "oxfmt",
     "format:check": "oxfmt --check",

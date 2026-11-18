@@ -1,0 +1,20 @@
+version = 1
+name = "expo-uniwind-starter"
+
+[setup]
+script = "pnpm bootstrap"
+
+[[actions]]
+name = "Dev"
+icon = "run"
+command = "pnpm dev"
+
+[[actions]]
+name = "Check"
+icon = "test"
+command = "pnpm check"
+
+[[actions]]
+name = "Test"
+icon = "test"
+command = "pnpm test"

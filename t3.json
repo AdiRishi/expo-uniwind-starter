@@ -4,7 +4,7 @@
   "scripts": [
     {
       "name": "Setup",
-      "command": "git -C \"$T3CODE_PROJECT_ROOT\" ls-files -z --others --ignored --exclude-from=.worktreeinclude | rsync -a0 --ignore-existing --files-from=- \"$T3CODE_PROJECT_ROOT/\" . && pnpm dev:setup",
+      "command": "pnpm bootstrap",
       "icon": "configure",
       "runOnWorktreeCreate": true,
       "async": false

@@ -14,8 +14,9 @@
     },
     "dev": {
       "with": ["@repo/server#dev"],
-      // Selects the app variant that app.config.ts serves to the dev client.
-      "passThroughEnv": ["APP_VARIANT"]
+      // `APP_VARIANT` selects the app variant that app.config.ts serves to the
+      // dev client. `RCT_METRO_PORT` moves Metro off port 8081.
+      "passThroughEnv": ["APP_VARIANT", "RCT_METRO_PORT"]
     }
   }
 }
