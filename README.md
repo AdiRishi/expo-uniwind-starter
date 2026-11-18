@@ -188,6 +188,19 @@ Lint, typecheck, and tests need nothing else. Turbo shares its local cache betwe
 PORT=3001 RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
 ```
 
+## Use coding agents
+
+`AGENTS.md` holds the instructions for coding agents, and `apps/mobile/AGENTS.md` adds the rules for the app. Claude Code and Codex both read them.
+
+Install the Expo plugin once on your machine. It adds the Expo skills and the Expo MCP server:
+
+```sh
+claude plugin install expo@claude-plugins-official   # Claude Code
+codex plugin add expo@openai-curated                 # Codex
+```
+
+The `uniwind` and `heroui-native` skills are vendored in `.agents/skills/`, linked from `.claude/skills/`, and pinned in `skills-lock.json`.
+
 ## Store data in a database
 
 The server passes `layerMemory` to `createFetchHandler` in `apps/server/routes/api/trpc/[...path].ts`. Each service in that layer keeps its data in a variable, so the data is gone when the server restarts. A deployed Worker can also run as several instances, and each instance has its own copy.

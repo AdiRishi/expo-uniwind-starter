@@ -1,57 +1,28 @@
 # AGENTS.md
 
-This repo is a starter for mobile projects: an Expo app and a tRPC API that runs on Cloudflare Workers, in a pnpm and Turborepo monorepo. A new project clones it, runs `pnpm rename`, and deletes the Tasks example, as `README.md` describes.
+This repo is a starter for mobile projects. It holds an Expo app in `apps/mobile` and a tRPC API for Cloudflare Workers in `packages/api`, which `apps/server` hosts. It is a pnpm and Turborepo monorepo.
 
-## Request path
-
-1. A screen in `apps/mobile/src/screens/` calls a procedure through `useTRPC()` from `apps/mobile/src/lib/trpc.ts`.
-2. The tRPC client sends the request to `/api/trpc`. In `apps/server`, `routes/api/trpc/[...path].ts` serves it with `createFetchHandler` from `@repo/api`.
-3. The procedure in `packages/api/src/features/<feature>/procedures.ts` runs an Effect with `ctx.run`. The Effect reads services such as `TaskRepo` and fails only with tagged errors that `errorResponses` in `packages/api/src/trpc.ts` maps to tRPC codes.
-4. The host supplies those services as a layer. The server and the tests both pass `layerMemory` from `packages/api/src/services.ts`, which keeps data in memory. A project that adds a database writes its own layer and passes it in `apps/server/routes/api/trpc/[...path].ts`.
-
-A feature lives in one folder per package, plus the lines in `router.ts`, `services.ts`, `trpc.ts`, and `index.ts` that mount it. The README's Tasks section lists every file. Tests of shared code use their own fixtures, never a feature, so deleting a feature leaves them passing.
-
-## Packages
-
-- `@repo/contracts` (`packages/contracts`) holds the Zod schemas and types that the app and the API share. It depends on Zod only.
-- `@repo/api` (`packages/api`) holds the tRPC router and the Effect services behind it. It runs on any host, so platform code such as `cloudflare:*`, Nitro, Node built-ins, `process`, and Worker `Env` types stays out of it.
-- `@repo/server` (`apps/server`) is the Nitro host. It mounts the router and chooses the layer that provides its services.
-- `@repo/mobile` (`apps/mobile`) is the Expo app. It imports `@repo/contracts` at runtime, imports only types from `@repo/api`, and reaches the server over HTTP. Its tests may run the real router in-process.
-
-The package overrides in `.oxlintrc.json` enforce these directions. Shared packages are source packages: `exports` point at `src/`, and each consumer compiles them with its own toolchain, so they have no build step or `dist`. Shared UI lives in `apps/mobile/src/components/`.
-
-`docs/adr/` records the decisions behind this layout, the test setup, and the lint setup. Read the matching ADR before you change one of them.
+Tasks is an example feature that a new project deletes. Shared code and its tests must pass without Tasks, so they define their own fixtures and never import a feature.
 
 ## Commands
 
-The root `package.json` scripts run Turbo across every package. These are the ones that are easy to get wrong:
+Before you call a task done, run `pnpm check` and `pnpm test` from the root and fix every failure. Turbo caches both, so they rerun only what your change affects. `pnpm fix` applies lint fixes and formatting.
+
+Run the server's tests through `pnpm test`. They run the built Worker, and only Turbo rebuilds it first.
+
+## Worktrees
+
+In a new worktree, run `pnpm bootstrap` before any other command. It copies the local env files from the main checkout, installs dependencies, and generates types.
+
+`pnpm dev` serves the API on port 3000 and Metro on port 8081. The API does not report a taken port, so a second checkout must choose free ports:
 
 ```bash
-pnpm exec turbo run lint typecheck test --filter=@repo/server   # one package, with typegen and builds it needs
-pnpm run deploy                                                   # `pnpm deploy` is a pnpm built-in, not this script
+PORT=3001 RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
 ```
 
-- Server tests run the Worker that `nitro build` writes to `apps/server/.output/`. Turbo builds it first. A bare `vitest` in `apps/server` tests the previous build.
-- Add a dependency with `pnpm add <package> --filter <workspace>`. With `catalogMode: strict`, pnpm records its version in the `pnpm-workspace.yaml` catalog. In `apps/mobile`, use `pnpm expo install` so the version matches the Expo SDK. pnpm refuses versions published less than a day ago.
-- Without `.env.turbo.local`, Turbo prints `WARNING artifact signature error` and uses only the local cache. The warning is expected.
+## Read before you change
 
-## Definition of done
-
-Run `pnpm check` (lint, typecheck, and format check) and `pnpm test` from the root, and fix every failure. `pnpm fix` applies lint fixes and Oxfmt formatting.
-
-## Expo
-
-Expo ships breaking changes every SDK release, so your training data is likely out of date. Before you change anything in `apps/mobile`, read `apps/mobile/AGENTS.md`. It covers how to check the installed SDK's docs, where app code goes, styling, native navigation, and native projects.
-
-Skills for this stack come from two places:
-
-- Expo Skills and the Expo MCP server come from the `expo` plugin, which `.claude/settings.json` enables for Claude Code. Other agents install them with `npx skills add expo/skills`.
-- The `uniwind` and `heroui-native` skills are vendored in `.agents/skills/`, linked from `.claude/skills/`, and pinned in `skills-lock.json`.
-
-## Effect
-
-`@repo/api` and `@repo/server` use Effect v4, which differs from v3 and from your training data. Before you write or change Effect code, read `.repos/effect/LLMS.md`, then check the API you choose in the source under `.repos/effect/packages/`, which matches the installed version. `.repos/` is read-only reference.
-
-## Turborepo
-
-Turbo's configuration and CLI change between versions. Before you change a `turbo.json` or a Turbo command, read `node_modules/turbo/docs/README.md`, then the pages it points to. These docs match the installed version. Put a package's own task settings in that package's `turbo.json`, which starts with `"extends": ["//"]`, and keep `@repo/<name>#<task>` entries out of the root `turbo.json`.
+- Before you change anything in `apps/mobile`, read `apps/mobile/AGENTS.md`.
+- Before you write Effect code in `packages/api` or `apps/server`, read `.repos/effect/LLMS.md`, then check the API you choose in the source under `.repos/effect/packages/`. The repo uses Effect v4, which differs from v3 and from your training data. `.repos/` is read-only.
+- Before you change the package layout, the test setup, or the lint setup, read the matching ADR in `docs/adr/`.
+- Before you change a `turbo.json` or a Turbo command, read `node_modules/turbo/docs/README.md`. A package's own task settings go in that package's `turbo.json`.
