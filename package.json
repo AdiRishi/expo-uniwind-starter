@@ -4,21 +4,22 @@
   "type": "module",
   "scripts": {
     "android": "pnpm --filter @repo/mobile android",
-    "bootstrap": "node scripts/copy-worktree-files.ts && pnpm install && dotenv -e .env.turbo.local -- turbo run typegen",
+    "bootstrap": "node scripts/copy-worktree-files.ts && pnpm install && pnpm typegen",
     "build": "dotenv -e .env.turbo.local -- turbo run build",
     "check": "dotenv -e .env.turbo.local -- turbo run lint typecheck && oxfmt --check",
-    "deploy": "dotenv -e .env.turbo.local -- turbo run deploy",
+    "deploy:server": "dotenv -e .env.turbo.local -- turbo run deploy",
     "dev": "dotenv -e .env.turbo.local -- turbo run dev",
     "dev:server": "pnpm --filter @repo/server dev",
-    "fix": "dotenv -e .env.turbo.local -- turbo run typegen && oxlint --disable-nested-config --fix && oxfmt",
+    "fix": "pnpm typegen && oxlint --disable-nested-config --fix && oxfmt",
     "format": "oxfmt",
-    "format:check": "oxfmt --check",
     "ios": "pnpm --filter @repo/mobile ios",
     "lint": "dotenv -e .env.turbo.local -- turbo run lint",
     "rename": "node scripts/rename-project.ts",
     "sync:repos": "node scripts/sync-reference-repos.ts",
     "test": "dotenv -e .env.turbo.local -- turbo run test",
-    "typecheck": "dotenv -e .env.turbo.local -- turbo run typecheck"
+    "test:coverage": "dotenv -e .env.turbo.local -- turbo run test:coverage",
+    "typecheck": "dotenv -e .env.turbo.local -- turbo run typecheck",
+    "typegen": "dotenv -e .env.turbo.local -- turbo run typegen"
   },
   "devDependencies": {
     "@oxlint/plugins": "catalog:",

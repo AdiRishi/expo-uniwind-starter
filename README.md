@@ -50,20 +50,21 @@ On an Android emulator, `localhost` is the emulator itself. Run `adb reverse tcp
 
 Run these from the repo root:
 
-| Command                             | What it does                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| `pnpm dev`                          | Starts Metro and the API server.                                         |
-| `pnpm dev:server`                   | Starts the API server alone.                                             |
-| `pnpm ios`, `pnpm android`          | Builds and launches the development build.                               |
-| `pnpm check`                        | Lints, typechecks, and checks formatting.                                |
-| `pnpm test`                         | Runs every test. The server's tests build the Worker first.              |
-| `pnpm fix`                          | Applies lint fixes and formats every file.                               |
-| `pnpm build`                        | Builds the server Worker.                                                |
-| `pnpm bootstrap`                    | Prepares a new git worktree. See [Work in parallel](#work-in-parallel).  |
-| `pnpm run deploy`                   | Deploys the server. `pnpm deploy` is a different, built-in pnpm command. |
-| `pnpm exec turbo run test:coverage` | Runs the app's tests with coverage.                                      |
+| Command                    | What it does                                                            |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `pnpm dev`                 | Starts Metro and the API server.                                        |
+| `pnpm dev:server`          | Starts the API server alone.                                            |
+| `pnpm ios`, `pnpm android` | Builds and launches the development build.                              |
+| `pnpm check`               | Lints, typechecks, and checks formatting.                               |
+| `pnpm test`                | Runs every test. The server's tests build the Worker first.             |
+| `pnpm test:coverage`       | Runs the app's tests with coverage.                                     |
+| `pnpm fix`                 | Applies lint fixes and formats every file.                              |
+| `pnpm build`               | Builds the server Worker.                                               |
+| `pnpm typegen`             | Generates the route, theme, and Worker types.                           |
+| `pnpm deploy:server`       | Builds and deploys the server.                                          |
+| `pnpm bootstrap`           | Prepares a new git worktree. See [Work in parallel](#work-in-parallel). |
 
-To run tasks for one package, filter Turbo: `pnpm exec turbo run lint typecheck test --filter=@repo/mobile`.
+Turbo caches `check`, `test`, and `build`, so a second run redoes only the packages that changed. To run one package, add a Turbo filter, such as `pnpm test --filter=@repo/mobile`. `pnpm lint`, `pnpm typecheck`, and `pnpm build` take the same flag.
 
 ## Layout
 
@@ -191,7 +192,7 @@ PORT=3001 RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
 
 The server passes `layerMemory` to `createFetchHandler` in `apps/server/routes/api/trpc/[...path].ts`. Each service in that layer keeps its data in a variable, so the data is gone when the server restarts. A deployed Worker can also run as several instances, and each instance has its own copy.
 
-To keep data, write a layer that provides the same services from your database, and pass it in place of `layerMemory`. The procedures and the app do not change. For `TaskRepo`, that is a `Layer.effect(TaskRepo, ...)` whose methods run queries. On Cloudflare, add the binding, such as a D1 database, to `apps/server/wrangler.jsonc`, and run `pnpm exec turbo run typegen` to type it. The layer's type must provide every service in `ApiServices`, or the server does not compile.
+To keep data, write a layer that provides the same services from your database, and pass it in place of `layerMemory`. The procedures and the app do not change. For `TaskRepo`, that is a `Layer.effect(TaskRepo, ...)` whose methods run queries. On Cloudflare, add the binding, such as a D1 database, to `apps/server/wrangler.jsonc`, and run `pnpm typegen` to type it. The layer's type must provide every service in `ApiServices`, or the server does not compile.
 
 ## Deploy the server to Cloudflare
 
@@ -204,7 +205,7 @@ To keep data, write a layer that provides the same services from your database, 
 2. Build the Worker and deploy it:
 
    ```sh
-   pnpm run deploy
+   pnpm deploy:server
    ```
 
 Wrangler prints the Worker's URL. The app needs that URL for preview and production builds.
