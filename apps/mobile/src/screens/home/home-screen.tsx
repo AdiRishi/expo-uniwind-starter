@@ -1,30 +1,28 @@
 import { Typography } from "heroui-native/text";
-import { Image, View } from "react-native";
+import { View } from "react-native";
 
 import { ScreenScrollView } from "@/components/screen-scroll-view";
+
+import { LayerStack } from "./layer-stack";
 
 export function HomeScreen() {
   return (
     // Android draws this screen under the status bar, because it has no header.
-    <ScreenScrollView className="max-w-xl justify-center gap-8 android:pt-safe">
-      <Image
-        source={require("../../../assets/images/icon.png")}
-        accessibilityIgnoresInvertColors
-        className="size-20 rounded-3xl"
-      />
-
-      <View className="gap-3">
-        <Typography.Heading className="text-5xl font-bold md:text-6xl">{"Your app\nstarts here."}</Typography.Heading>
-        <Typography color="muted" className="text-lg">
-          Edit <Typography type="code">src/screens/home/home-screen.tsx</Typography> and save. This screen updates in
-          place.
-        </Typography>
+    <ScreenScrollView className="max-w-4xl justify-center gap-8 md:flex-row md:items-center android:pt-safe">
+      <View className="md:flex-1">
+        <LayerStack />
       </View>
 
-      <Typography color="muted">
-        The Tasks tab is a working example of a list, a form, and calls to the API. Delete it when you have what you
-        need. The README lists its files.
-      </Typography>
+      <View className="gap-3 md:flex-1">
+        <Typography.Heading className="text-5xl font-bold">{"Your app\nstarts here."}</Typography.Heading>
+        <Typography className="text-lg">
+          Expo on top. tRPC, Effect, and Nitro underneath, already wired together.
+        </Typography>
+        <Typography color="muted">
+          Edit <Typography type="code">src/screens/home/home-screen.tsx</Typography> to make this screen yours. The
+          Tasks tab shows the layers at work.
+        </Typography>
+      </View>
     </ScreenScrollView>
   );
 }

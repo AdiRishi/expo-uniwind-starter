@@ -124,7 +124,9 @@ The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so 
 
 3. Run `pnpm fix` to format the files you edited, then run `pnpm check`, `pnpm test`, and `pnpm build`.
 
-Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, `expo-haptics`, and the `pressHeaderButton` helper in `apps/mobile/src/test/render-app.tsx`. Keep them if your app will have forms, header buttons, and haptics. Otherwise remove the packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper. The Home screen's text also mentions the Tasks tab.
+Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and the `pressHeaderButton` helper in `apps/mobile/src/test/render-app.tsx`. Keep them if your app will have forms and header buttons. Otherwise remove the three packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper.
+
+The Home screen in `apps/mobile/src/screens/home/` is a placeholder for your first screen. Its text mentions the Tasks tab, and `layer-stack.tsx` draws the starter's layers. Replace both when you build your own Home.
 
 When you add your first feature to an empty `services.ts`, replace `Layer.empty` with the feature's in-memory layer. Combine several with `Layer.mergeAll`.
 
