@@ -2,7 +2,8 @@
 node_modules/
 
 # Tool caches and outputs
-.e2e/
+**/.e2e/*
+!**/.e2e/cache/
 .turbo/
 coverage/
 dist/
