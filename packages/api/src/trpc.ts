@@ -11,12 +11,24 @@ const errorResponses = {
 /** An error a procedure may fail with: a tagged error that `errorResponses` maps. */
 type ApiError = { readonly _tag: keyof typeof errorResponses };
 
+export type ProcedureOverrideResult =
+  | { readonly handled: false }
+  | { readonly handled: true; readonly result: unknown };
+
+export type ProcedureOverride = (params: {
+  readonly path: string;
+  readonly input: unknown;
+  readonly signal: AbortSignal | undefined;
+}) => ProcedureOverrideResult | Promise<ProcedureOverrideResult>;
+
 interface RequestContext {
   readonly runtime: ManagedRuntime.ManagedRuntime<ApiServices, never>;
+  readonly override?: ProcedureOverride;
 }
 
-export const createContext = <E>(layer: Layer.Layer<ApiServices, E>): RequestContext => ({
+export const createContext = <E>(layer: Layer.Layer<ApiServices, E>, override?: ProcedureOverride): RequestContext => ({
   runtime: ManagedRuntime.make(Layer.orDie(layer)),
+  ...(override !== undefined ? { override } : {}),
 });
 
 const t = initTRPC.context<RequestContext>().create({
@@ -45,10 +57,18 @@ export const router = t.router;
  * Gives a procedure `ctx.run`, which runs an Effect on the shared runtime in a
  * span named after the procedure. A client that disconnects interrupts it.
  */
-export const publicProcedure = t.procedure.use(({ ctx, path, signal, next }) =>
+export const publicProcedure = t.procedure.use(({ ctx, path, signal, getRawInput, next }) =>
   next({
     ctx: {
       run: async <A>(effect: Effect.Effect<A, ApiError, ApiServices>): Promise<A> => {
+        if (ctx.override !== undefined) {
+          const decision = await ctx.override({ path, input: await getRawInput(), signal });
+          if (decision.handled) {
+            // `@repo/api/testing` constrains each override to `AppRouter`'s output for `path`.
+            return decision.result as A;
+          }
+        }
+
         const exit = await ctx.runtime.runPromiseExit(effect.pipe(Effect.withSpan(`trpc.${path}`)), { signal });
         if (Exit.isSuccess(exit)) {
           return exit.value;

@@ -9,6 +9,7 @@
     },
     "build": {
       "env": ["NITRO_PRESET"],
+      "inputs": ["$TURBO_EXTENDS$", "!test/**"],
       // `.wrangler/deploy/config.json` points `wrangler deploy` at the
       // generated `.output/server/wrangler.json`.
       "outputs": [".output/**", ".wrangler/deploy/config.json"]

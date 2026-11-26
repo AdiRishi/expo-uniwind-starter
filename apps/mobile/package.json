@@ -10,6 +10,7 @@
     "lint": "oxlint",
     "test": "jest",
     "test:coverage": "jest --coverage",
+    "test:e2e": "e2e run",
     "typecheck": "tsc",
     "typegen": "expo customize tsconfig.json && uniwind generate-artifacts --css ./src/global.css --dts ./uniwind-types.d.ts",
     "web": "expo start --web"
@@ -51,11 +52,14 @@
     "uniwind": "catalog:"
   },
   "devDependencies": {
+    "@e2e-dev/mobile": "catalog:",
     "@repo/api": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@testing-library/react-native": "catalog:",
     "@types/jest": "catalog:",
+    "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "e2e": "catalog:",
     "jest": "catalog:",
     "jest-expo": "catalog:",
     "test-renderer": "catalog:",
@@ -63,14 +67,17 @@
   },
   "jest": {
     "collectCoverageFrom": [
-      "src/**/*.{ts,tsx}",
-      "!src/test/**"
+      "src/**/*.{ts,tsx}"
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
     },
     "preset": "jest-expo",
     "resolver": "<rootDir>/jest.resolver.js",
+    "roots": [
+      "<rootDir>/test/unit",
+      "<rootDir>/test/integration"
+    ],
     "setupFiles": [
       "<rootDir>/jest.setup.ts"
     ],

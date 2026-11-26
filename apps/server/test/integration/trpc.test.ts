@@ -24,4 +24,23 @@ describe("/api/trpc on the built Worker", () => {
     expect(response.status).toBe(204);
     expect(response.headers.get("access-control-allow-origin")).toBe("*");
   });
+
+  it("includes CORS headers on actual API responses from another origin", async () => {
+    const response = await exports.default.fetch("http://localhost/api/trpc/missing.procedure", {
+      headers: { origin: "http://localhost:8081" },
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("access-control-allow-origin")).toBe("*");
+  });
+
+  it("returns 404 outside /api/** without CORS or a tRPC error envelope", async () => {
+    const response = await exports.default.fetch("http://localhost/no-such-route", {
+      headers: { origin: "http://localhost:8081" },
+    });
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("access-control-allow-origin")).toBeNull();
+    expect(await response.json()).not.toHaveProperty("error.data.code");
+  });
 });

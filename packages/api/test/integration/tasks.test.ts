@@ -1,7 +1,8 @@
 import { createTRPCClient, httpLink } from "@trpc/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createFetchHandler, layerMemory, type AppRouter } from "../../index";
+import { createFetchHandler, layerMemory, type AppRouter } from "../../src/index";
+import { createTestApi } from "../../src/testing";
 
 const createClient = () => {
   const handler = createFetchHandler(layerMemory, "/api/trpc");
@@ -80,6 +81,15 @@ describe("tasks", () => {
     await expect(client.tasks.list.query()).resolves.toEqual([kept]);
   });
 
+  it("keeps open tasks untouched when clearing completed tasks with none completed", async () => {
+    const client = createClient();
+    const open = await client.tasks.create.mutate({ title: "Still open" });
+
+    await client.tasks.clearCompleted.mutate();
+
+    await expect(client.tasks.list.query()).resolves.toEqual([open]);
+  });
+
   it("reports a missing task as NOT_FOUND", async () => {
     const client = createClient();
 
@@ -87,5 +97,30 @@ describe("tasks", () => {
       message: "Task not found",
       data: { code: "NOT_FOUND" },
     });
+  });
+
+  it("supports typed procedure overrides and failures through createTestApi", async () => {
+    const api = createTestApi();
+    await api.client.tasks.create.mutate({ title: "Real task" });
+
+    api.respond("tasks.list", () => [
+      { id: "stub-1", title: "From override", completed: true, createdAt: "2026-05-01T00:00:00.000Z" },
+    ]);
+    await expect(api.client.tasks.list.query()).resolves.toEqual([
+      { id: "stub-1", title: "From override", completed: true, createdAt: "2026-05-01T00:00:00.000Z" },
+    ]);
+
+    api.fail("tasks.create", { code: "INTERNAL_SERVER_ERROR", message: "Secret internal error" });
+    await expect(api.client.tasks.create.mutate({ title: "Blocked" })).rejects.toMatchObject({
+      message: "Internal server error",
+      data: { code: "INTERNAL_SERVER_ERROR" },
+    });
+
+    api.clearOverrides();
+    const restored = await api.client.tasks.list.query();
+    expect(restored.map((task) => task.title)).toEqual(["Real task"]);
+
+    api.reset();
+    await expect(api.client.tasks.list.query()).resolves.toEqual([]);
   });
 });

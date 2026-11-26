@@ -181,6 +181,10 @@
             ],
             "patterns": [
               {
+                "regex": "^@repo/api/",
+                "message": "@repo/api subpaths are for tests only."
+              },
+              {
                 "regex": "^@repo/server(/|$)",
                 "message": "The app talks to @repo/server over HTTP only."
               }
@@ -190,11 +194,36 @@
       }
     },
     {
-      // App tests run under Jest and may run the real router in-process.
-      "files": ["apps/mobile/**/*.test.{ts,tsx}", "apps/mobile/src/test/**", "apps/mobile/jest.*"],
+      // App unit and integration tests run under Jest and may run the real router in-process.
+      "files": [
+        "apps/mobile/test/unit/**",
+        "apps/mobile/test/integration/**",
+        "apps/mobile/test/helpers/**",
+        "apps/mobile/jest.*"
+      ],
       "plugins": ["jest"],
       "env": {
         "jest": true
+      },
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "regex": "^@repo/server(/|$)",
+                "message": "The app talks to @repo/server over HTTP only."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // App E2E tests and config run under Node + e2e and serve @repo/api in-memory.
+      "files": ["apps/mobile/test/e2e/**", "apps/mobile/e2e.config.ts"],
+      "env": {
+        "node": true
       },
       "rules": {
         "no-restricted-imports": [

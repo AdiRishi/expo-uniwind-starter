@@ -1,6 +1,6 @@
 import { screen, userEvent } from "@testing-library/react-native";
 
-import { renderApp } from "@/test/render-app";
+import { renderApp } from "../helpers/render-app";
 
 test("an unknown link explains itself and leads back home", async () => {
   const user = userEvent.setup();

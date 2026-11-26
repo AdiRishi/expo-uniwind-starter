@@ -3,38 +3,46 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { Stack } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 
-import { createFetchHandler, layerMemory, type AppRouter } from "@repo/api";
+import type { AppRouter } from "@repo/api";
+import { createTestApi, type TestApi } from "@repo/api/testing";
 
 import { AppProviders } from "@/components/app-providers";
 
+export { createTestApi, type TestApi };
+
 type TestApiOptions = {
+  /** Reuse a preconfigured `TestApi` instance, e.g. with seeded data or procedure overrides. */
+  api?: TestApi;
   /** Fail every request the way `fetch` does when the device cannot reach the server. */
   serverUnreachable?: boolean;
 };
 
 /**
  * A tRPC client whose requests the real API router answers in-process, backed
- * by fresh in-memory services.
+ * by a resettable in-memory `TestApi`.
  */
-export function createTestTrpcClient({ serverUnreachable = false }: TestApiOptions = {}) {
-  const handler = createFetchHandler(layerMemory, "/api/trpc");
+export function createTestTrpcClient({ api = createTestApi(), serverUnreachable = false }: TestApiOptions = {}) {
+  if (serverUnreachable) {
+    api.setOffline(true);
+  }
 
   return createTRPCClient<AppRouter>({
     links: [
       httpBatchLink({
         url: "http://localhost/api/trpc",
-        fetch: (input, { signal, ...init } = {}) =>
-          serverUnreachable
-            ? Promise.reject(new TypeError("Network request failed"))
-            : handler(new Request(input, { ...init, signal: signal ?? null })),
+        fetch: (input, { signal, ...init } = {}) => api.fetch(new Request(input, { ...init, signal: signal ?? null })),
       }),
     ],
   });
 }
 
-/** Renders the app's routes at `initialUrl` against a test API. */
-export function renderApp({ initialUrl, ...apiOptions }: TestApiOptions & { initialUrl: string }) {
-  const trpcClient = createTestTrpcClient(apiOptions);
+/** Renders the app's routes at `initialUrl` against an in-process `TestApi`. */
+export async function renderApp({
+  initialUrl,
+  api = createTestApi(),
+  serverUnreachable = false,
+}: TestApiOptions & { initialUrl: string }) {
+  const trpcClient = createTestTrpcClient({ api, serverUnreachable });
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
@@ -47,7 +55,8 @@ export function renderApp({ initialUrl, ...apiOptions }: TestApiOptions & { init
     );
   }
 
-  return renderRouter({ appDir: "src/app", overrides: { _layout: RootLayout } }, { initialUrl });
+  const result = await renderRouter({ appDir: "src/app", overrides: { _layout: RootLayout } }, { initialUrl });
+  return { ...result, api };
 }
 
 type HeaderButtonItem = { buttonId: string; title?: string };

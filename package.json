@@ -18,6 +18,7 @@
     "sync:repos": "node scripts/sync-reference-repos.ts",
     "test": "dotenv -e .env.turbo.local -- turbo run test",
     "test:coverage": "dotenv -e .env.turbo.local -- turbo run test:coverage",
+    "test:e2e": "pnpm --filter @repo/mobile test:e2e",
     "typecheck": "dotenv -e .env.turbo.local -- turbo run typecheck",
     "typegen": "dotenv -e .env.turbo.local -- turbo run typegen"
   },

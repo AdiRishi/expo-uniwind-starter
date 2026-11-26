@@ -4,14 +4,14 @@ import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
-import { layerMemory } from "./services";
-import { createContext, publicProcedure, router } from "./trpc";
+import { layerMemory } from "../../src/services";
+import { createContext, publicProcedure, router, type ProcedureOverride } from "../../src/trpc";
 
 const fixtureRouter = (hanging: Effect.Effect<never>) =>
   router({
     rename: publicProcedure
       .input(z.object({ name: z.string().min(1, "Name is required") }))
-      .mutation(({ input }) => input.name),
+      .mutation(({ ctx, input }) => ctx.run(Effect.succeed(input.name))),
     defect: publicProcedure.query(({ ctx }) => ctx.run(Effect.die(new Error("SQLITE_ERROR: no such table: users")))),
     thrown: publicProcedure.query(() => {
       throw new Error("connect ECONNREFUSED 10.0.0.5:5432");
@@ -19,9 +19,9 @@ const fixtureRouter = (hanging: Effect.Effect<never>) =>
     hang: publicProcedure.query(({ ctx }) => ctx.run(hanging)),
   });
 
-const createClient = (hanging: Effect.Effect<never> = Effect.never) => {
+const createClient = (hanging: Effect.Effect<never> = Effect.never, override?: ProcedureOverride) => {
   const fixture = fixtureRouter(hanging);
-  const context = createContext(layerMemory);
+  const context = createContext(layerMemory, override);
 
   return createTRPCClient<typeof fixture>({
     links: [
@@ -85,5 +85,16 @@ describe("procedures", () => {
 
     await expect(request).rejects.toMatchObject({ data: { code: "CLIENT_CLOSED_REQUEST" } });
     await expect(interrupted.promise).resolves.toBeUndefined();
+  });
+
+  it("lets a context override replace a procedure response after input validation", async () => {
+    const client = createClient(Effect.never, ({ path }) =>
+      path === "rename" ? { handled: true, result: "Overridden" } : { handled: false },
+    );
+
+    await expect(client.rename.mutate({ name: "" })).rejects.toMatchObject({
+      data: { code: "BAD_REQUEST", fieldErrors: { name: ["Name is required"] } },
+    });
+    await expect(client.rename.mutate({ name: "Original" })).resolves.toBe("Overridden");
   });
 });

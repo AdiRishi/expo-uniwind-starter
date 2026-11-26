@@ -9,6 +9,7 @@ catalogMode: strict
 
 catalog:
   "@cloudflare/vitest-plugin": 1.8.2
+  "@e2e-dev/mobile": 0.12.8
   "@expo/material-symbols": 0.1.1
   "@expo/ui": ~58.0.28
   "@oxlint/plugins": 1.93.0
@@ -22,6 +23,7 @@ catalog:
   "@types/node": 26.6.6
   "@types/react": ~19.3.0
   dotenv-cli: 11.1.0
+  e2e: 0.24.0
   effect: 4.1.4
   eslint-plugin-expo: 1.2.1
   expo: ~58.0.25
