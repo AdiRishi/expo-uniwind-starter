@@ -15,8 +15,10 @@ Add a package with `pnpm expo install <package>` from `apps/mobile`, which picks
 ## Where code goes
 
 - `src/app/` holds routes only. A route file renders one screen from `src/screens/<name>/` and handles route concerns such as params.
-- A screen's folder holds the screen, the components only it uses, and its tests. UI that several screens share goes in `src/components/`.
-- Tests render routes with `renderApp` from `src/test/render-app.tsx`, which runs the real API router in-process. `pressHeaderButton` from the same file presses a `Stack.Toolbar` button.
+- A screen's folder holds the screen and the components only it uses. UI that several screens share goes in `src/components/`.
+- Tests live under `test/` split by layer: `test/unit/` mirrors `src/` paths for files that warrant direct unit tests, `test/integration/` covers multi-screen flows, and `test/e2e/` holds deterministic `e2e` device tests.
+- Integration tests render routes with `renderApp` from `test/helpers/render-app.tsx`, backed by `createTestApi` from `@repo/api/testing`. `pressHeaderButton` from the same file presses a `Stack.Toolbar` button.
+- E2E tests import `test` from `test/e2e/fixtures.ts`, which starts a local in-memory API server around `createTestApi` and resets it before every test. Use deterministic locators (`screen.getByRole`, `screen.getByLabel`, `screen.getByPlaceholder`, `screen.getByText`) with no AI model calls.
 - Scrolling screens use `ScreenScrollView`, which pads content for the left and right safe areas.
 
 ## Styling

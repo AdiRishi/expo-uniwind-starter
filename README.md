@@ -50,19 +50,20 @@ On an Android emulator, `localhost` is the emulator itself. Run `adb reverse tcp
 
 Run these from the repo root:
 
-| Command                    | What it does                                                            |
-| -------------------------- | ----------------------------------------------------------------------- |
-| `pnpm dev`                 | Starts Metro and the API server.                                        |
-| `pnpm dev:server`          | Starts the API server alone.                                            |
-| `pnpm ios`, `pnpm android` | Builds and launches the development build.                              |
-| `pnpm check`               | Lints, typechecks, and checks formatting.                               |
-| `pnpm test`                | Runs every test. The server's tests build the Worker first.             |
-| `pnpm test:coverage`       | Runs the app's tests with coverage.                                     |
-| `pnpm fix`                 | Applies lint fixes and formats every file.                              |
-| `pnpm build`               | Builds the server Worker.                                               |
-| `pnpm typegen`             | Generates the route, theme, and Worker types.                           |
-| `pnpm deploy:server`       | Builds and deploys the server.                                          |
-| `pnpm bootstrap`           | Prepares a new git worktree. See [Work in parallel](#work-in-parallel). |
+| Command                    | What it does                                                                |
+| -------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                 | Starts Metro and the API server.                                            |
+| `pnpm dev:server`          | Starts the API server alone.                                                |
+| `pnpm ios`, `pnpm android` | Builds and launches the development build.                                  |
+| `pnpm check`               | Lints, typechecks, and checks formatting.                                   |
+| `pnpm test`                | Runs unit and integration tests. The server's tests build the Worker first. |
+| `pnpm test:coverage`       | Runs the app's Jest tests with coverage.                                    |
+| `pnpm test:e2e`            | Runs deterministic mobile E2E tests against a simulator or emulator.        |
+| `pnpm fix`                 | Applies lint fixes and formats every file.                                  |
+| `pnpm build`               | Builds the server Worker.                                                   |
+| `pnpm typegen`             | Generates the route, theme, and Worker types.                               |
+| `pnpm deploy:server`       | Builds and deploys the server.                                              |
+| `pnpm bootstrap`           | Prepares a new git worktree. See [Work in parallel](#work-in-parallel).     |
 
 Turbo caches `check`, `test`, and `build`, so a second run redoes only the packages that changed. To run one package, add a Turbo filter, such as `pnpm test --filter=@repo/mobile`. `pnpm lint`, `pnpm typecheck`, and `pnpm build` take the same flag.
 
@@ -74,15 +75,19 @@ apps/
     app.config.ts         app identity, variants, and native config
     eas.json              EAS Build profiles
     src/app/              routes: thin files that render screens
-    src/screens/<name>/   screens, the components only they use, and their tests
+    src/screens/<name>/   screens and the components only they use
     src/components/       UI shared by screens
     src/lib/              tRPC client, React Query setup, error helpers
     src/global.css        theme tokens and breakpoints
+    test/                 unit, integration, and e2e tests
   server/                 Nitro host for Cloudflare Workers (@repo/server)
     routes/api/trpc/      serves the API at /api/trpc
+    test/integration/     built-Worker tests in workerd
     wrangler.jsonc        Worker name and bindings
 packages/
   api/                    tRPC router and Effect services (@repo/api)
+    src/                  procedures, Effect services, and @repo/api/testing
+    test/                 unit and integration tests
   contracts/              Zod schemas shared by the app and the API (@repo/contracts)
   typescript-config/      shared tsconfig base
 docs/adr/                 architecture decisions
@@ -102,7 +107,7 @@ The shared packages have no build step. Each app compiles them from source, so a
 
 A procedure that fails with a tagged error that has no entry in `errorResponses` does not compile. A host whose layer lacks a service in `ApiServices` does not compile either.
 
-Tests sit next to each file. The app's tests run the real router in-process with `layerMemory` through `apps/mobile/src/test/render-app.tsx`, and the server's tests run the built Worker in workerd. The tests of the shared code use their own fixtures and keep passing without Tasks: `packages/api/src/trpc.test.ts` for error handling, `apps/server/routes/api/trpc/[...path].test.ts` for routing and CORS, and `apps/mobile/src/lib/trpc-error.test.ts` for the error messages the app shows.
+Tests live in a `test/` directory in each package, split by layer: `test/unit/` mirrors `src/` paths for files that warrant direct unit tests, `test/integration/` covers multi-file flows, and `apps/mobile/test/e2e/` runs deterministic TypeScript device tests with `e2e` and `agent-device`. Both app integration tests (`apps/mobile/test/helpers/render-app.tsx`) and app E2E tests (`apps/mobile/test/e2e/fixtures.ts`) use `createTestApi()` from `@repo/api/testing` to run the real `appRouter` on `layerMemory` with typed per-procedure overrides and no dependency on `@repo/server`. The server's integration tests run the built Worker in workerd. Shared tests use their own fixtures and keep passing without Tasks: `packages/api/test/unit/trpc.test.ts` for error handling, `apps/server/test/integration/trpc.test.ts` for routing and CORS, `apps/mobile/test/unit/lib/trpc-error.test.ts` for client error formatting, `apps/mobile/test/integration/not-found.test.tsx` for unknown routes, and `apps/mobile/test/e2e/home.e2e.ts` for launching the app.
 
 ### Remove the example
 
@@ -112,8 +117,11 @@ The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so 
 
    - `packages/contracts/src/task.ts`
    - `packages/api/src/features/tasks/`
+   - `packages/api/test/integration/tasks.test.ts`
    - `apps/mobile/src/app/(tabs)/tasks/`
    - `apps/mobile/src/screens/tasks/`
+   - `apps/mobile/test/integration/tasks.test.tsx`
+   - `apps/mobile/test/e2e/tasks.e2e.ts`
 
 2. Remove the lines that mount Tasks:
 
@@ -126,7 +134,7 @@ The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature, so 
 
 3. Run `pnpm fix` to format the files you edited, then run `pnpm check`, `pnpm test`, and `pnpm build`.
 
-Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and the `pressHeaderButton` helper in `apps/mobile/src/test/render-app.tsx`. Keep them if your app will have forms and header buttons. Otherwise remove the three packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper.
+Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and the `pressHeaderButton` helper in `apps/mobile/test/helpers/render-app.tsx`. Keep them if your app will have forms and header buttons. Otherwise remove the three packages with `pnpm remove <package> --filter @repo/mobile` and delete the helper.
 
 The Home screen in `apps/mobile/src/screens/home/` is a placeholder for your first screen. Its text mentions the Tasks tab, and `layer-stack.tsx` draws the starter's layers. Replace both when you build your own Home.
 
