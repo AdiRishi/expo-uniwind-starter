@@ -12,9 +12,10 @@
     "signature": true
   },
   "tasks": {
-    // Has no script anywhere. Depending on it puts the source of every
-    // dependency package into a task's hash without ordering tasks across
-    // packages.
+    // Internal packages ship TypeScript source with no build step, so each
+    // consumer compiles them directly. Depending on `transit` (which has no
+    // script) adds dependency source files to a task's hash without serializing
+    // tasks across packages.
     "transit": {
       "dependsOn": ["^transit"]
     },

@@ -147,6 +147,8 @@
     },
     {
       "files": ["apps/mobile/**"],
+      // Oxlint JS plugin support is alpha. If an upgrade breaks `eslint-plugin-expo`,
+      // fall back to ESLint with `eslint-config-expo` for `apps/mobile` only.
       "jsPlugins": [{ "name": "expo", "specifier": "eslint-plugin-expo" }],
       "rules": {
         "expo/no-dynamic-env-var": "error",

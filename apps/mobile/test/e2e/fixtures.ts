@@ -15,6 +15,7 @@ const appSlug = "expo-uniwind-starter";
 /**
  * Extended `e2e` test with a worker-scoped in-memory API server and a per-test
  * `api` fixture that resets state, overrides, and transport faults before each test.
+ * Keep E2E tests deterministic with `screen.getBy*` locators and no live LLM calls.
  */
 export const test = base.extend<{ api: TestApi }, { apiServer: TestApiServer }>({
   apiServer: [
