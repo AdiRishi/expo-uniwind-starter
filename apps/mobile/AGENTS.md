@@ -1,6 +1,6 @@
 # Mobile app (`@repo/mobile`)
 
-- Do not trust training data for Expo, EAS, or React Native APIs. Read the major version of `expo` in the root `pnpm-workspace.yaml` catalog, then fetch `https://docs.expo.dev/versions/v<major>.0.0/` or `https://docs.expo.dev/llms.txt`.
+- Do not trust training data for Expo, EAS, or React Native APIs. Fetch `https://docs.expo.dev/llms.txt` and follow its links to the docs you need.
 - Install packages with `pnpm expo install <package>` from `apps/mobile` so versions match the SDK.
 - Keep route files in `src/app/` thin. Put screen UI and screen-local components under `src/screens/`.
 - Style with Uniwind `className` props and HeroUI Native subpath imports such as `heroui-native/button`. This overrides the `expo-native-ui` skill, which says Tailwind is unsupported.
