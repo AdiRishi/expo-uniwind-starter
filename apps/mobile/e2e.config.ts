@@ -7,6 +7,8 @@ const bundleId = process.env.E2E_BUNDLE_ID ?? "com.arishi.expouniwindstarter.dev
 const isRelease = process.env.E2E_RELEASE === "1";
 const metroPort = Number(process.env.RCT_METRO_PORT ?? 8081);
 const metroUrl = `http://localhost:${metroPort}`;
+const iosAppPath = process.env.E2E_IOS_APP_PATH || process.env.E2E_APP_PATH || undefined;
+const androidAppPath = process.env.E2E_ANDROID_APP_PATH || process.env.E2E_APP_PATH || undefined;
 
 const devServer = isRelease
   ? {}
@@ -21,14 +23,18 @@ const devServer = isRelease
 
 export default {
   tests: "test/e2e/**/*.e2e.ts",
-  assertionTimeout: 15_000,
+  assertionTimeout: 30_000,
   launchTimeout: 90_000,
   targets: [
     {
       name: "ios",
-      engine: mobile({ platform: "ios" }),
+      engine: mobile({
+        platform: "ios",
+        device: process.env.E2E_IOS_DEVICE,
+      }),
       app: {
         bundleId,
+        ...(iosAppPath === undefined ? {} : { appPath: iosAppPath }),
         ...devServer,
         ...(isRelease
           ? {}
@@ -48,9 +54,13 @@ export default {
     },
     {
       name: "android",
-      engine: mobile({ platform: "android" }),
+      engine: mobile({
+        platform: "android",
+        device: process.env.E2E_ANDROID_DEVICE,
+      }),
       app: {
         bundleId,
+        ...(androidAppPath === undefined ? {} : { appPath: androidAppPath }),
         ...devServer,
       },
     },

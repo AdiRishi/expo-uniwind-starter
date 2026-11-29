@@ -59,7 +59,7 @@ A mobile app starter with an Expo app styled with Uniwind and HeroUI Native, and
 
    The API listens on `http://localhost:3000`.
 
-Rebuild with `pnpm ios` or `pnpm android` only when you add a native library or change `apps/mobile/app.config.ts`. Day to day, run `pnpm dev` to start Metro and the API together, then open the installed app.
+Rebuild with `pnpm ios` or `pnpm android` only when you add a native library or change `apps/mobile/app.config.ts`. Day to day, run `pnpm dev:ios` or `pnpm dev:android` to start Metro, the API server, and open the installed app on the simulator or emulator (or `pnpm dev` without auto-opening a device).
 
 On an Android emulator, `localhost` points to the emulator itself. Run `adb reverse tcp:3000 tcp:3000`, or copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000`.
 
@@ -73,16 +73,19 @@ PORT=3001 RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
 
 Run these from the repo root:
 
-| Command                    | What it does                                               |
-| -------------------------- | ---------------------------------------------------------- |
-| `pnpm dev`                 | Starts Metro and the API server.                           |
-| `pnpm ios`, `pnpm android` | Builds and launches the development build.                 |
-| `pnpm check`               | Runs lint, typecheck, and formatting checks.               |
-| `pnpm fix`                 | Regenerates types, applies lint fixes, and formats files.  |
-| `pnpm test`                | Runs unit and integration tests (builds the Worker first). |
-| `pnpm test:e2e`            | Runs deterministic mobile E2E tests on a simulator/device. |
-| `pnpm build`               | Builds the server Worker.                                  |
-| `pnpm deploy:server`       | Builds and deploys the server to Cloudflare.               |
+| Command                                      | What it does                                               |
+| -------------------------------------------- | ---------------------------------------------------------- |
+| `pnpm dev`                                   | Starts Metro and the API server.                           |
+| `pnpm dev:ios`, `pnpm dev:android`           | Starts Metro and the API server, and opens the device.     |
+| `pnpm dev:server`                            | Starts only the API server.                                |
+| `pnpm ios`, `pnpm android`                   | Builds, installs, and launches the native dev client.      |
+| `pnpm check`                                 | Runs lint, typecheck, and formatting checks.               |
+| `pnpm lint`, `pnpm typecheck`, `pnpm format` | Runs lint, typecheck, or formatter on its own.             |
+| `pnpm fix`                                   | Regenerates types, applies lint fixes, and formats files.  |
+| `pnpm test`                                  | Runs unit and integration tests (builds the Worker first). |
+| `pnpm test:e2e:ios`, `pnpm test:e2e:android` | Runs deterministic mobile E2E tests on one platform.       |
+| `pnpm build`                                 | Builds the server Worker.                                  |
+| `pnpm deploy:server`                         | Builds and deploys the server to Cloudflare.               |
 
 Turbo caches `check`, `test`, and `build`. Target one package with `--filter`, such as `pnpm test --filter=@repo/mobile`.
 

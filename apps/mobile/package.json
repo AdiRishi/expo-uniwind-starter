@@ -6,11 +6,13 @@
   "scripts": {
     "android": "expo run:android",
     "dev": "expo start",
+    "dev:android": "expo start --android",
+    "dev:ios": "expo start --ios",
     "ios": "expo run:ios",
     "lint": "oxlint",
-    "test": "jest",
-    "test:coverage": "jest --coverage",
-    "test:e2e": "e2e run",
+    "test": "jest --coverage",
+    "test:e2e:android": "e2e run --target android",
+    "test:e2e:ios": "e2e run --target ios",
     "typecheck": "tsc",
     "typegen": "expo customize tsconfig.json && uniwind generate-artifacts --css ./src/global.css --dts ./uniwind-types.d.ts",
     "web": "expo start --web"

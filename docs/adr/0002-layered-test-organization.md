@@ -12,7 +12,7 @@ Every package keeps its tests in a top-level `test/` directory outside `src/` an
 
 - `test/unit/`: mirrors `src/` paths for files that warrant direct unit tests, such as pure utilities, helpers, hooks, and isolated stateful components. Do not create a unit test file for every source file.
 - `test/integration/`: organized by feature or entry point to verify multi-file flows with real collaborators (mobile screens via `renderApp`, API procedures via a tRPC client, built Worker via `workerd`).
-- `apps/mobile/test/e2e/`: deterministic TypeScript device tests using `e2e` and `@e2e-dev/mobile`, run locally or on demand via `pnpm test:e2e`.
+- `apps/mobile/test/e2e/`: deterministic TypeScript device tests using `e2e` and `@e2e-dev/mobile`, run locally or on demand via `pnpm test:e2e:ios` or `pnpm test:e2e:android`.
 
 Three rules apply across layers:
 
