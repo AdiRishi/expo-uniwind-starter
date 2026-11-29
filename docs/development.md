@@ -32,7 +32,7 @@ Without `.env.turbo.local`, every command still runs with the local cache only, 
 
 ## Coding agents
 
-`AGENTS.md` and `apps/mobile/AGENTS.md` hold agent instructions. `CLAUDE.md` symlinks to `AGENTS.md` at the root and in `apps/mobile` so both Claude Code and Codex read the same files.
+`AGENTS.md` and `apps/mobile/AGENTS.md` hold agent instructions.
 
 Install the Expo plugin once on your machine to add the Expo skills and MCP server:
 
