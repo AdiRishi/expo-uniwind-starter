@@ -5,6 +5,5 @@
 - Keep route files in `src/app/` thin. Put screen UI and screen-local components under `src/screens/`.
 - Style with Uniwind `className` props and HeroUI Native subpath imports such as `heroui-native/button`. This overrides the `expo-native-ui` skill, which says Tailwind is unsupported.
 - Keep navigation chrome native using `NativeTabs`, `Stack` headers, `Stack.Toolbar`, and routes with `presentation: "formSheet"`, so iOS moves it into the iPhone Duo side rail.
-- Give every `Stack.Toolbar.Button` both a `Stack.Toolbar.Label` and an icon chosen with `process.env.EXPO_OS`. Use an SF Symbol name on iOS and an `@expo/material-symbols` import on Android, because Android drops the label.
 - Wrap scrolling screens in `ScreenScrollView` so horizontal safe areas are padded.
 - The app runs in `expo-dev-client`, not Expo Go. Rebuild with `pnpm ios` or `pnpm android` after adding a native library or changing `app.config.ts`.
