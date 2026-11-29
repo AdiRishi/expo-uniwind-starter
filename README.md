@@ -63,6 +63,12 @@ Rebuild with `pnpm ios` or `pnpm android` only when you add a native library or 
 
 On an Android emulator, `localhost` points to the emulator itself. Run `adb reverse tcp:3000 tcp:3000`, or copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000`.
 
+In a new git worktree, run `pnpm bootstrap` to copy gitignored env files from `.worktreeinclude`, install dependencies, and generate types. If you run a second `pnpm dev` instance, pass free ports because `nitro dev` does not report port 3000 collisions:
+
+```sh
+PORT=3001 RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
+```
+
 ## Commands
 
 Run these from the repo root:
@@ -90,8 +96,14 @@ Tasks is an end-to-end example feature across all four packages. The repo passes
 
 Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and `pressHeaderButton` in `apps/mobile/test/helpers/render-app.tsx`. Remove them if your app does not need forms or header buttons. Replace the placeholder Home screen in `apps/mobile/src/screens/home/` when you build your own.
 
-## Documentation
+## Deploy
 
-- [Development setup](docs/development.md): worktrees, remote Turbo cache, and coding agents.
-- [Deployment](docs/deployment.md): databases, Cloudflare Workers, EAS Build, and CI.
-- [Architecture decision records](docs/adr/README.md): rationale for key design trade-offs.
+- **Database:** `apps/server/routes/api/trpc/[...path].ts` uses `layerMemory` by default. Before deploying, replace it with an Effect layer backed by your database that provides every service in `ApiServices`. Add Cloudflare bindings to `apps/server/wrangler.jsonc` and run `pnpm typegen`.
+- **Server:** Authenticate with `pnpm --filter @repo/server exec wrangler login` (or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), then run `pnpm deploy:server`.
+- **Mobile (EAS):** From `apps/mobile`, run `eas-cli` `login`, `init`, and `build` against the `development`, `preview`, or `production` profiles in `eas.json`. Because `app.config.ts` is dynamic, add `extra.eas.projectId` manually if `eas init` prints one, and set `EXPO_PUBLIC_API_URL` in EAS to your deployed Worker URL before preview or production builds.
+
+## Coding agents and architecture
+
+- Project instructions live in `AGENTS.md` and `apps/mobile/AGENTS.md`. For Expo's official agent plugin, skills, and MCP server setup, see [Expo AI agents](https://docs.expo.dev/agents.md).
+- The `uniwind` and `heroui-native` skills are vendored in `.agents/skills/`, linked from `.claude/skills/`, and pinned in `skills-lock.json`.
+- Architecture trade-offs live in [docs/adr/](docs/adr/README.md).
