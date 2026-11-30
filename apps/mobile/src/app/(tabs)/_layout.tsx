@@ -5,7 +5,7 @@ export default function TabsLayout() {
   const [background, accent] = useThemeColor(["background", "accent"]);
 
   return (
-    <NativeTabs backgroundColor={background} tintColor={accent}>
+    <NativeTabs backgroundColor={background} sidebarAdaptable tintColor={accent}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="house.fill" md="home" />

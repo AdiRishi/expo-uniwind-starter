@@ -2,19 +2,33 @@ import { QueryClient } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { Stack } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
+import { Dimensions } from "react-native";
 
 import type { AppRouter } from "@repo/api";
 import { createTestApi, type TestApi } from "@repo/api/testing";
 
 import { AppProviders } from "@/components/app-providers";
+import type { Hinge, WindowSize } from "@/lib/hinge";
+
+import { setMockHinge } from "./mock-hinge";
 
 export { createTestApi, type TestApi };
+
+const DEFAULT_WINDOW = { width: 390, height: 844, scale: 3, fontScale: 1 };
 
 type TestApiOptions = {
   /** Reuse a preconfigured `TestApi` instance, e.g. with seeded data or procedure overrides. */
   api?: TestApi;
   /** Fail every request the way `fetch` does when the device cannot reach the server. */
   serverUnreachable?: boolean;
+};
+
+type RenderAppOptions = TestApiOptions & {
+  initialUrl: string;
+  /** Override the window size (defaults to a compact 390 x 844 phone). */
+  window?: WindowSize;
+  /** Simulate a foldable device hinge state (defaults to `null`, non-foldable). */
+  hinge?: Hinge | null;
 };
 
 /**
@@ -41,7 +55,14 @@ export async function renderApp({
   initialUrl,
   api = createTestApi(),
   serverUnreachable = false,
-}: TestApiOptions & { initialUrl: string }) {
+  window = DEFAULT_WINDOW,
+  hinge = null,
+}: RenderAppOptions) {
+  Dimensions.set({
+    window: { ...DEFAULT_WINDOW, width: window.width, height: window.height },
+  });
+  setMockHinge(hinge);
+
   const trpcClient = createTestTrpcClient({ api, serverUnreachable });
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
