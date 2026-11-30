@@ -1,0 +1,13 @@
+# pnpm
+/adapter-fetch
+/client-setup
+/e2e
+/error-handling
+/links
+/middlewares
+/react-query-setup
+/server-setup
+/server-side-calls
+/trpc-router
+/validators
+# pnpm end
