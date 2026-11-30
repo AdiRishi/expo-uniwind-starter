@@ -10,7 +10,7 @@ import { createTestApi, type TestApi } from "@repo/api/testing";
 import { AppProviders } from "@/components/app-providers";
 import type { Hinge, WindowSize } from "@/lib/hinge";
 
-import { setMockHinge } from "./mock-hinge";
+import { resetMockHinge } from "./mock-hinge";
 
 export { createTestApi, type TestApi };
 
@@ -61,7 +61,7 @@ export async function renderApp({
   Dimensions.set({
     window: { ...DEFAULT_WINDOW, width: window.width, height: window.height },
   });
-  setMockHinge(hinge);
+  resetMockHinge(hinge);
 
   const trpcClient = createTestTrpcClient({ api, serverUnreachable });
   const queryClient = new QueryClient({

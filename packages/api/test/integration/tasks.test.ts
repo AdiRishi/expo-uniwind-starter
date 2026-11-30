@@ -26,7 +26,7 @@ describe("tasks", () => {
     vi.useRealTimers();
   });
 
-  it("creates an incomplete task with default notes and priority", async () => {
+  it("creates an incomplete task stamped with its creation time", async () => {
     const client = createClient();
     vi.setSystemTime(new Date("2026-05-01T01:00:00.000Z"));
 
@@ -35,28 +35,6 @@ describe("tasks", () => {
     expect(task).toEqual({
       id: expect.any(String),
       title: "Write the README",
-      notes: "",
-      priority: "normal",
-      completed: false,
-      createdAt: "2026-05-01T01:00:00.000Z",
-    });
-  });
-
-  it("creates a task with notes and priority", async () => {
-    const client = createClient();
-    vi.setSystemTime(new Date("2026-05-01T01:00:00.000Z"));
-
-    const task = await client.tasks.create.mutate({
-      title: "Ship foldable layout",
-      notes: "Verify tabletop and book postures",
-      priority: "high",
-    });
-
-    expect(task).toEqual({
-      id: expect.any(String),
-      title: "Ship foldable layout",
-      notes: "Verify tabletop and book postures",
-      priority: "high",
       completed: false,
       createdAt: "2026-05-01T01:00:00.000Z",
     });
@@ -79,26 +57,6 @@ describe("tasks", () => {
       data: { code: "BAD_REQUEST", fieldErrors: { title: ["Title is required"] } },
     });
     await expect(client.tasks.list.query()).resolves.toEqual([]);
-  });
-
-  it("updates a task's title, notes, and priority", async () => {
-    const client = createClient();
-    const task = await client.tasks.create.mutate({ title: "Draft" });
-
-    const updated = await client.tasks.update.mutate({
-      id: task.id,
-      title: "Published",
-      notes: "Ready for review",
-      priority: "high",
-    });
-
-    expect(updated).toEqual({
-      ...task,
-      title: "Published",
-      notes: "Ready for review",
-      priority: "high",
-    });
-    await expect(client.tasks.list.query()).resolves.toEqual([updated]);
   });
 
   it("toggles a task between complete and incomplete", async () => {
@@ -142,14 +100,10 @@ describe("tasks", () => {
     await expect(client.tasks.list.query()).resolves.toEqual([open]);
   });
 
-  it("reports a missing task as NOT_FOUND for toggle, update, and remove", async () => {
+  it("reports a missing task as NOT_FOUND for toggle and remove", async () => {
     const client = createClient();
 
     await expect(client.tasks.toggle.mutate({ id: "missing" })).rejects.toMatchObject({
-      message: "Task not found",
-      data: { code: "NOT_FOUND" },
-    });
-    await expect(client.tasks.update.mutate({ id: "missing", title: "Nope" })).rejects.toMatchObject({
       message: "Task not found",
       data: { code: "NOT_FOUND" },
     });
@@ -175,8 +129,6 @@ describe("tasks", () => {
       {
         id: "stub-1",
         title: "From override",
-        notes: "",
-        priority: "normal",
         completed: true,
         createdAt: "2026-05-01T00:00:00.000Z",
       },
@@ -185,8 +137,6 @@ describe("tasks", () => {
       {
         id: "stub-1",
         title: "From override",
-        notes: "",
-        priority: "normal",
         completed: true,
         createdAt: "2026-05-01T00:00:00.000Z",
       },

@@ -1,88 +1,47 @@
-import { useHinge, type Hinge, type HingeStatus } from "expo-hinge";
-import { useAnimatedHinge } from "expo-hinge/reanimated";
+import { useHinge, type Hinge } from "expo-hinge";
 import { useWindowDimensions } from "react-native";
 
-export { useAnimatedHinge, useHinge, type Hinge, type HingeStatus };
+export { useAnimatedHinge } from "expo-hinge/reanimated";
+export type { Hinge };
 
 /** Matches `--breakpoint-md` in `src/global.css` (Android medium window size class). */
 export const MEDIUM_BREAKPOINT = 600;
 
 /**
- * Android never reports `status === "closed"`. It reports `"unknown"` while the
- * window is on the outer screen, so an angle below this threshold treats it as closed.
+ * How a screen arranges its two panes:
+ *
+ * - `stacked`: one column, for phones and closed foldables.
+ * - `side-by-side`: two columns, for tablets and open foldables, including book
+ *   posture, where the hinge runs between the columns.
+ * - `tabletop`: a top and a bottom half, for a foldable that is half open with
+ *   its hinge running across the window.
  */
-const CLOSED_ANGLE_THRESHOLD = 20;
-
-export type DevicePosture = "flat" | "closed" | "tabletop" | "book";
-
-export type AdaptiveLayoutMode = "compact" | "split" | "book" | "tabletop";
+export type AdaptiveLayout = "stacked" | "side-by-side" | "tabletop";
 
 export type WindowSize = {
   readonly width: number;
   readonly height: number;
 };
 
-export type AdaptiveLayout = {
-  readonly hinge: Hinge | null;
-  readonly posture: DevicePosture;
-  readonly layoutMode: AdaptiveLayoutMode;
-  readonly isFoldable: boolean;
-  readonly isHalfFolded: boolean;
-  readonly width: number;
-  readonly height: number;
-};
-
 /**
- * Translates raw `expo-hinge` readings and window geometry into a high-level posture.
+ * Chooses a layout from the hinge status and the window size. It never reads
+ * the hinge angle, so the layout changes only when the status does.
  *
- * When a foldable is partially open, portrait inner dimensions (such as iPhone Duo's
- * 669 x 951 pt tabletop canvas) place the hinge horizontally between top and bottom
- * halves, while landscape inner dimensions (951 x 669 pt) place the hinge vertically
- * between left and right halves.
+ * `expo-hinge` does not report which way the hinge runs, so a window taller
+ * than wide stands in for a hinge across it. That holds on iPhone Duo and
+ * Pixel Fold, but a device whose inner screen is taller than wide, such as
+ * Galaxy Z Fold, reads its book posture as tabletop.
  */
-export function resolvePosture(hinge: Hinge | null, { width, height }: WindowSize): DevicePosture {
-  if (hinge === null) {
-    return "flat";
+export function resolveAdaptiveLayout(hinge: Hinge | null, { width, height }: WindowSize): AdaptiveLayout {
+  if (hinge?.status === "partiallyOpen" && height > width) {
+    return "tabletop";
   }
-  if (hinge.status === "closed" || (hinge.status === "unknown" && hinge.angle < CLOSED_ANGLE_THRESHOLD)) {
-    return "closed";
-  }
-  if (hinge.status === "partiallyOpen") {
-    return height > width ? "tabletop" : "book";
-  }
-  return "flat";
+  return width >= MEDIUM_BREAKPOINT ? "side-by-side" : "stacked";
 }
 
-/** Chooses the active pane arrangement from hinge posture and window width. */
-export function resolveAdaptiveLayout(hinge: Hinge | null, size: WindowSize): AdaptiveLayout {
-  const posture = resolvePosture(hinge, size);
-
-  let layoutMode: AdaptiveLayoutMode;
-  if (posture === "tabletop") {
-    layoutMode = "tabletop";
-  } else if (posture === "book") {
-    layoutMode = "book";
-  } else if (size.width >= MEDIUM_BREAKPOINT) {
-    layoutMode = "split";
-  } else {
-    layoutMode = "compact";
-  }
-
-  return {
-    hinge,
-    posture,
-    layoutMode,
-    isFoldable: hinge !== null,
-    isHalfFolded: posture === "tabletop" || posture === "book",
-    width: size.width,
-    height: size.height,
-  };
-}
-
-/** Reactive layout mode combining `useHinge()` and `useWindowDimensions()`. */
 export function useAdaptiveLayout(): AdaptiveLayout {
   const hinge = useHinge();
-  const { width, height } = useWindowDimensions();
+  const size = useWindowDimensions();
 
-  return resolveAdaptiveLayout(hinge, { width, height });
+  return resolveAdaptiveLayout(hinge, size);
 }

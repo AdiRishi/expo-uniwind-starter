@@ -5,9 +5,9 @@ import type { Task } from "@repo/contracts";
 import { useTRPC } from "@/lib/trpc";
 
 /**
- * Optimistic task mutations backed by the `tasks.list` query cache.
- * Each mutation updates the cached list immediately and invalidates on settle
- * so server state replaces or rolls back the optimistic change.
+ * Task mutations that change the cached `tasks.list` before the server
+ * answers, so the screen responds at once. The refetch afterwards replaces the
+ * list with the server's, which also undoes a change that failed.
  */
 export function useTaskMutations() {
   const trpc = useTRPC();
@@ -28,27 +28,9 @@ export function useTaskMutations() {
     }),
   );
 
-  const updateTask = useMutation(
-    trpc.tasks.update.mutationOptions({
-      onMutate: ({ id, title, notes, priority }) =>
-        updateList((list) =>
-          list.map((task) =>
-            task.id === id
-              ? {
-                  ...task,
-                  ...(title !== undefined ? { title } : {}),
-                  ...(notes !== undefined ? { notes } : {}),
-                  ...(priority !== undefined ? { priority } : {}),
-                }
-              : task,
-          ),
-        ),
-      onSettled: refetchTasks,
-    }),
-  );
-
   const removeTask = useMutation(
     trpc.tasks.remove.mutationOptions({
+      onMutate: ({ id }) => updateList((list) => list.filter((task) => task.id !== id)),
       onSettled: refetchTasks,
     }),
   );
@@ -60,5 +42,5 @@ export function useTaskMutations() {
     }),
   );
 
-  return { toggleTask, updateTask, removeTask, clearCompleted };
+  return { toggleTask, removeTask, clearCompleted };
 }

@@ -1,5 +1,6 @@
-import { screen, userEvent } from "@testing-library/react-native";
+import { act, fireEvent, screen, userEvent, waitFor } from "@testing-library/react-native";
 
+import { setMockHinge } from "../helpers/mock-hinge";
 import { createTestApi, pressHeaderButton, renderApp } from "../helpers/render-app";
 
 describe("Tasks", () => {
@@ -38,85 +39,46 @@ describe("Tasks", () => {
     expect(screen.queryByText("1 completed")).not.toBeOnTheScreen();
   });
 
-  test("filters between all, open, and completed tasks", async () => {
-    const user = userEvent.setup();
+  test("deletes a task through its accessibility action", async () => {
     const api = createTestApi();
-    await api.client.tasks.create.mutate({ title: "Open item" });
-    const done = await api.client.tasks.create.mutate({ title: "Done item" });
-    await api.client.tasks.toggle.mutate({ id: done.id });
+    await api.client.tasks.create.mutate({ title: "Keep" });
+    await api.client.tasks.create.mutate({ title: "Delete me" });
     await renderApp({ initialUrl: "/tasks", api });
 
-    expect(await screen.findByRole("checkbox", { name: "Open item" })).toBeOnTheScreen();
-    expect(screen.getByRole("checkbox", { name: "Done item" })).toBeOnTheScreen();
+    await fireEvent(await screen.findByRole("checkbox", { name: "Delete me" }), "accessibilityAction", {
+      nativeEvent: { actionName: "delete" },
+    });
 
-    await user.press(screen.getByRole("tab", { name: "Open" }));
-    expect(screen.getByRole("checkbox", { name: "Open item" })).toBeOnTheScreen();
-    expect(screen.queryByRole("checkbox", { name: "Done item" })).not.toBeOnTheScreen();
-
-    await user.press(screen.getByRole("tab", { name: "Done" }));
-    expect(screen.queryByRole("checkbox", { name: "Open item" })).not.toBeOnTheScreen();
-    expect(screen.getByRole("checkbox", { name: "Done item" })).toBeOnTheScreen();
+    await waitFor(() => expect(screen.queryByRole("checkbox", { name: "Delete me" })).not.toBeOnTheScreen());
+    expect(screen.getByRole("checkbox", { name: "Keep" })).toBeOnTheScreen();
+    await expect(api.client.tasks.list.query()).resolves.toMatchObject([{ title: "Keep" }]);
   });
 
-  test("opens task detail on a compact phone to edit notes, change priority, and delete", async () => {
+  test("adds tasks from the form beside the list on a wide window", async () => {
     const user = userEvent.setup();
-    const api = createTestApi();
-    await api.client.tasks.create.mutate({ title: "Draft release notes" });
-    await renderApp({ initialUrl: "/tasks", api });
+    await renderApp({ initialUrl: "/tasks", window: { width: 951, height: 669 } });
 
-    await user.press(await screen.findByRole("button", { name: "Open Draft release notes" }));
-
-    const notesInput = await screen.findByLabelText("Task notes");
-    await user.type(notesInput, "Include iPhone Duo screenshots");
-    await user.press(screen.getByRole("radio", { name: "High priority" }));
-    await user.press(screen.getByRole("button", { name: "Save changes" }));
-
-    const updated = (await api.client.tasks.list.query())[0];
-    expect(updated?.notes).toBe("Include iPhone Duo screenshots");
-    expect(updated?.priority).toBe("high");
-
-    await user.press(screen.getByRole("button", { name: "Delete task" }));
     expect(await screen.findByText("No tasks yet")).toBeOnTheScreen();
+
+    await user.type(screen.getByPlaceholderText("What needs to be done?"), "Write the README");
+    await user.press(screen.getByRole("button", { name: "Add task" }));
+
+    expect(await screen.findByRole("checkbox", { name: "Write the README" })).toBeOnTheScreen();
+    expect(screen.getByPlaceholderText("What needs to be done?")).toHaveDisplayValue("");
   });
 
-  test("renders the task list and selected detail side by side on wide screens", async () => {
+  test("keeps a draft in the form when an open foldable folds into tabletop posture", async () => {
     const user = userEvent.setup();
-    const api = createTestApi();
-    await api.client.tasks.create.mutate({ title: "First task", notes: "First note" });
-    await api.client.tasks.create.mutate({ title: "Second task", notes: "Second note" });
     await renderApp({
       initialUrl: "/tasks",
-      api,
-      window: { width: 951, height: 669 },
+      window: { width: 669, height: 951 },
       hinge: { status: "fullyOpen", angle: 180 },
     });
 
-    // Newest task is selected automatically in the detail pane.
-    expect(await screen.findByDisplayValue("Second note")).toBeOnTheScreen();
+    await user.type(await screen.findByPlaceholderText("What needs to be done?"), "Half-written");
+    await act(() => setMockHinge({ status: "partiallyOpen", angle: 110 }));
 
-    await user.press(screen.getByRole("button", { name: "Open First task" }));
-    expect(await screen.findByDisplayValue("First note")).toBeOnTheScreen();
-  });
-
-  test("runs focus mode in tabletop posture and marks the task complete", async () => {
-    const user = userEvent.setup();
-    const api = createTestApi();
-    const task = await api.client.tasks.create.mutate({ title: "Review PR", notes: "Check hinge tests" });
-    await renderApp({
-      initialUrl: `/tasks/focus/${task.id}`,
-      api,
-      window: { width: 669, height: 951 },
-      hinge: { status: "partiallyOpen", angle: 110 },
-    });
-
-    expect(await screen.findByText("25:00")).toBeOnTheScreen();
-    expect(screen.getByText("Review PR")).toBeOnTheScreen();
-
-    await user.press(screen.getByRole("button", { name: "15 min" }));
-    expect(screen.getByText("15:00")).toBeOnTheScreen();
-
-    await user.press(screen.getByRole("button", { name: "Mark task complete" }));
-    expect(await screen.findByRole("button", { name: "Completed" })).toBeOnTheScreen();
+    expect(screen.getByPlaceholderText("What needs to be done?")).toHaveDisplayValue("Half-written");
   });
 
   test("rolls back an optimistic toggle when the server rejects it", async () => {

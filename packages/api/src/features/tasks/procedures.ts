@@ -1,6 +1,6 @@
 import { DateTime, Effect } from "effect";
 
-import { createTaskSchema, taskIdSchema, updateTaskSchema, type Task } from "@repo/contracts";
+import { createTaskSchema, taskIdSchema, type Task } from "@repo/contracts";
 
 import { publicProcedure, router } from "../../trpc";
 import { TaskRepo } from "./service";
@@ -16,26 +16,12 @@ export const tasksRouter = router({
         const task: Task = {
           id: crypto.randomUUID(),
           title: input.title,
-          notes: input.notes ?? "",
-          priority: input.priority ?? "normal",
           completed: false,
           createdAt: DateTime.formatIso(now),
         };
         yield* repo.insert(task);
         return task;
       }),
-    ),
-  ),
-
-  update: publicProcedure.input(updateTaskSchema).mutation(({ ctx, input }) =>
-    ctx.run(
-      TaskRepo.use((repo) =>
-        repo.update(input.id, {
-          ...(input.title !== undefined ? { title: input.title } : {}),
-          ...(input.notes !== undefined ? { notes: input.notes } : {}),
-          ...(input.priority !== undefined ? { priority: input.priority } : {}),
-        }),
-      ),
     ),
   ),
 

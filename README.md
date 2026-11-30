@@ -98,7 +98,7 @@ Tasks is an end-to-end example feature across all four packages. The repo passes
 2. Run `pnpm check` and remove the remaining imports and mounts in `packages/contracts/src/index.ts`, `packages/api/src/`, and `apps/mobile/src/app/(tabs)/_layout.tsx`. Leave `export {};` in `packages/contracts/src/index.ts` and `Layer.empty` for `layerMemory` and `layerDevMemory` in `packages/api/src/services.ts` until you add your first feature.
 3. Run `pnpm fix`, `pnpm check`, `pnpm test`, and `pnpm build`.
 
-Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, and `pressHeaderButton` in `apps/mobile/test/helpers/render-app.tsx`. Remove them if your app does not need forms or header buttons. `AdaptiveSplit`, `src/lib/hinge.ts`, `expo-hinge`, and the theme tokens in `src/global.css` stay behind for your own screens. Replace the placeholder Home screen in `apps/mobile/src/screens/home/` when you build your own.
+Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, `pressHeaderButton` in `apps/mobile/test/helpers/render-app.tsx`, and the `ReanimatedSwipeable` mock in `apps/mobile/jest.setup.ts`. Remove them if your app does not need forms, header buttons, or swipeable rows. `AdaptiveSplit`, `src/lib/hinge.ts`, `expo-hinge`, the theme tokens in `src/global.css`, and the `system.ping` procedure that Home calls stay behind for your own screens. Replace the placeholder Home screen in `apps/mobile/src/screens/home/` when you build your own.
 
 ## Deploy
 
