@@ -1,29 +1,17 @@
-type TrpcErrorData = {
-  fieldErrors?: Record<string, string[] | undefined> | null;
-};
+import type { TRPCClientErrorLike } from "@trpc/client";
+
+import type { AppRouter } from "@repo/api";
 
 /**
- * Turn a thrown tRPC client error into something worth showing a user.
+ * Turns a tRPC error into text a user can read.
  *
- * Never falls back to `error.message`: on a validation failure that is a JSON-stringified
- * array of Zod issues, and on a transport failure it is jargon like "Failed to fetch".
+ * It shows the server's validation messages when there are any, and the
+ * fallback otherwise. It never shows `error.message`, which is a JSON list of
+ * Zod issues on a validation failure and "Network request failed" when the
+ * server is unreachable.
  */
-export function getTrpcErrorMessage(error: unknown, fallback: string): string {
-  if (!(error instanceof Error)) {
-    return fallback;
-  }
+export function getTrpcErrorMessage(error: TRPCClientErrorLike<AppRouter>, fallback: string): string {
+  const messages = Object.values(error.data?.fieldErrors ?? {}).flatMap((fieldMessages) => fieldMessages ?? []);
 
-  const { fieldErrors } = ((error as { data?: TrpcErrorData | null }).data ?? {}) as TrpcErrorData;
-
-  if (fieldErrors) {
-    const messages = Object.values(fieldErrors)
-      .flatMap((fieldMessages) => fieldMessages ?? [])
-      .filter(Boolean);
-
-    if (messages.length > 0) {
-      return messages.join(" ");
-    }
-  }
-
-  return fallback;
+  return messages.length > 0 ? messages.join(" ") : fallback;
 }

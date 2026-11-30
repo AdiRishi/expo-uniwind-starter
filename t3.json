@@ -4,24 +4,30 @@
   "scripts": [
     {
       "name": "Setup",
-      "command": "pnpm install --frozen-lockfile && pnpm run compile",
+      "command": "pnpm bootstrap",
       "icon": "configure",
-      "runOnWorktreeCreate": true
+      "runOnWorktreeCreate": true,
+      "async": false
     },
     {
-      "name": "Run iOS",
+      "name": "Dev",
+      "command": "pnpm dev",
+      "icon": "play"
+    },
+    {
+      "name": "iOS",
       "command": "pnpm ios",
       "icon": "play"
     },
     {
-      "name": "API Server",
-      "command": "pnpm run server:dev",
+      "name": "Android",
+      "command": "pnpm android",
       "icon": "play"
     },
     {
       "name": "Check",
-      "command": "pnpm run check",
-      "icon": "lint"
+      "command": "pnpm check",
+      "icon": "test"
     },
     {
       "name": "Test",
@@ -31,6 +37,16 @@
     {
       "name": "Typecheck",
       "command": "pnpm typecheck",
+      "icon": "test"
+    },
+    {
+      "name": "Fix",
+      "command": "pnpm fix",
+      "icon": "lint"
+    },
+    {
+      "name": "Build",
+      "command": "pnpm build",
       "icon": "build"
     }
   ]

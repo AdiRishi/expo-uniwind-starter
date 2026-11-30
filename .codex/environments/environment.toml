@@ -2,29 +2,19 @@ version = 1
 name = "expo-uniwind-starter"
 
 [setup]
-script = "pnpm install --frozen-lockfile && pnpm run prebuild"
+script = "pnpm bootstrap"
 
 [[actions]]
-name = "Run IOS"
+name = "Dev"
 icon = "run"
-command = "pnpm ios"
-
-[[actions]]
-name = "API Server"
-icon = "run"
-command = "pnpm run server:dev"
+command = "pnpm dev"
 
 [[actions]]
 name = "Check"
-icon = "tool"
-command = "pnpm run check"
+icon = "test"
+command = "pnpm check"
 
 [[actions]]
 name = "Test"
 icon = "test"
 command = "pnpm test"
-
-[[actions]]
-name = "Typecheck"
-icon = "check"
-command = "pnpm typecheck"

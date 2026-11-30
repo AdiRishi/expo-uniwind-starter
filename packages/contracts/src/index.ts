@@ -1,1 +1,1 @@
-export { createTaskSchema, type CreateTaskInput, type Task } from "./task";
+export { createTaskSchema, taskIdSchema, type CreateTaskInput, type Task } from "./task";

@@ -1,34 +1,28 @@
-import type { ErrorBoundaryProps } from "expo-router";
-import { Stack } from "expo-router";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { Stack, type ErrorBoundaryProps } from "expo-router";
 
 import { AppProviders } from "@/components/app-providers";
+import { queryClient } from "@/lib/react-query";
+import { trpcClient } from "@/lib/trpc";
+import { ErrorScreen } from "@/screens/error/error-screen";
 import "@/global.css";
-import { GenericErrorScreen } from "@/screens/error/generic-error-screen";
 
-export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <AppProviders>
-        <GenericErrorScreen
-          title="Something went wrong"
-          message="We encountered an unexpected issue while processing your request. The application has logged this event."
-          errorDetails={{ status: error.message }}
-          onRetry={retry}
-        />
-      </AppProviders>
-    </GestureHandlerRootView>
+    <AppProviders queryClient={queryClient} trpcClient={trpcClient}>
+      <ErrorScreen
+        title="Something went wrong"
+        message="The app hit an unexpected problem. Try again, and restart the app if it keeps happening."
+        actionLabel="Try again"
+        onAction={() => void retry()}
+      />
+    </AppProviders>
   );
 }
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <AppProviders>
-        <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="(tabs)" />
-        </Stack>
-      </AppProviders>
-    </GestureHandlerRootView>
+    <AppProviders queryClient={queryClient} trpcClient={trpcClient}>
+      <Stack screenOptions={{ headerShown: false }} />
+    </AppProviders>
   );
 }

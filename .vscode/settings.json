@@ -1,8 +1,9 @@
 {
+  "editor.defaultFormatter": "oxc.oxc-vscode",
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
   "editor.codeActionsOnSave": {
-    "source.fixAll": "explicit",
-    "source.organizeImports": "explicit",
-    "source.sortMembers": "explicit"
+    "source.fixAll.oxc": "explicit"
   },
   "tailwindCSS.classAttributes": [
     "class",
@@ -34,6 +35,5 @@
     "ListFooterComponentClassName",
     "ListHeaderComponentClassName"
   ],
-  "tailwindCSS.classFunctions": ["useResolveClassNames", "tv"],
-  "cSpell.words": ["heroui"]
+  "tailwindCSS.classFunctions": ["useResolveClassNames", "tv"]
 }

@@ -1,0 +1,6 @@
+# Gitignored files that a new worktree needs. Claude Code and Codex copy them
+# when they create a worktree, and `pnpm bootstrap` copies them for any other
+# worktree.
+.env.turbo.local
+apps/*/.env*
+apps/*/.dev.vars*

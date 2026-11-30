@@ -1,51 +1,49 @@
 {
-  "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": [
-    "package.json",
-    "pnpm-lock.yaml",
-    "pnpm-workspace.yaml",
-    "packages/typescript-config/base.json"
-  ],
-  "globalEnv": ["CI", "NODE_ENV"],
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "globalDependencies": [".node-version", "pnpm-workspace.yaml"],
+  "globalEnv": ["NODE_ENV", "TZ"],
+  // Tools read `CI` to turn off prompts and watch modes. Passing it through
+  // without hashing it lets CI and local runs share cache entries.
+  "globalPassThroughEnv": ["CI"],
+  "remoteCache": {
+    "apiUrl": "https://turbo-cache.adishwar-rishi.com",
+    "teamId": "team_expo_uniwind_starter",
+    "signature": true
+  },
   "tasks": {
-    "compile": {
-      "dependsOn": ["^compile"],
-      "outputs": ["dist/**"]
+    // Internal packages ship TypeScript source with no build step, so each
+    // consumer compiles them directly. Depending on `transit` (which has no
+    // script) adds dependency source files to a task's hash without serializing
+    // tasks across packages.
+    "transit": {
+      "dependsOn": ["^transit"]
     },
-    "@repo/typescript-config#compile": {
+    "typegen": {
       "outputs": []
     },
     "typecheck": {
-      "dependsOn": ["^compile"],
+      "dependsOn": ["transit", "typegen"],
       "outputs": []
     },
     "lint": {
-      "dependsOn": ["^compile"],
+      "dependsOn": ["transit", "typegen"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/.oxlintrc.json", "$TURBO_ROOT$/tooling/oxlint/**"],
       "outputs": []
     },
     "test": {
-      "dependsOn": ["^compile"],
-      "outputs": ["coverage/**"]
-    },
-    "@repo/mobile#test": {
-      "dependsOn": ["^compile"],
-      "outputs": ["coverage/**"],
-      // Babel inlines EXPO_PUBLIC_* into the bundle, so they belong in the cache key.
-      // Declare any new EXPO_PUBLIC_* variable here too.
-      "env": ["EXPO_OS", "EXPO_PUBLIC_API_URL"]
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": []
     },
     "build": {
-      "dependsOn": ["^compile"],
-      "outputs": ["dist/**", ".output/**"]
+      "dependsOn": ["transit"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": []
     },
-    "@repo/api#build": {
-      "dependsOn": ["^compile"],
-      "outputs": [".output/**"]
-    },
-    "dev": {
+    "deploy": {
       "cache": false,
-      "persistent": true,
-      "dependsOn": ["^compile"]
+      "dependsOn": ["build"]
     }
   }
 }

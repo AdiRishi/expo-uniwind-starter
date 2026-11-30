@@ -1,16 +1,16 @@
 import { useRouter } from "expo-router";
 
-import { GenericErrorScreen } from "@/screens/error/generic-error-screen";
+import { ErrorScreen } from "@/screens/error/error-screen";
 
-export default function NotFoundScreen() {
+export default function NotFoundRoute() {
   const router = useRouter();
 
   return (
-    <GenericErrorScreen
+    <ErrorScreen
       title="Page not found"
-      message="The page you're looking for doesn't exist or has been moved."
-      errorDetails={{ code: 404, status: "Not Found" }}
-      onGoHome={() => router.replace("/")}
+      message="This link doesn't match any screen in the app."
+      actionLabel="Go home"
+      onAction={() => router.replace("/")}
     />
   );
 }

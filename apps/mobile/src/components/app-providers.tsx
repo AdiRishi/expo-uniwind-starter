@@ -1,52 +1,57 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createTRPCClient, httpBatchLink, loggerLink } from "@trpc/client";
-import { HeroUINativeConfig, HeroUINativeProvider } from "heroui-native";
-import { useEffect, useState } from "react";
-import { KeyboardProvider } from "react-native-keyboard-controller";
-import { SafeAreaProvider, initialWindowMetrics } from "react-native-safe-area-context";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
+import type { TRPCClient } from "@trpc/client";
+import { DarkTheme, DefaultTheme, ThemeProvider, type Theme } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { useThemeColor } from "heroui-native/hooks";
+import { HeroUINativeProvider } from "heroui-native/provider";
+import type { ReactNode } from "react";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { useUniwind } from "uniwind";
 
 import type { AppRouter } from "@repo/api";
-import { superjsonTransformer } from "@repo/rpc";
 
-import { ENV } from "@/lib/env";
-import { subscribeToAppStateFocus } from "@/lib/react-query-runtime";
 import { TRPCProvider } from "@/lib/trpc";
 
-// ── HeroUI Native ────────────────────────────────────────────────
-const heroUINativeConfig: HeroUINativeConfig = {
-  devInfo: { stylingPrinciples: false },
+type AppProvidersProps = {
+  queryClient: QueryClient;
+  trpcClient: TRPCClient<AppRouter>;
+  children: ReactNode;
 };
 
-// --- Providers Setup -----------------------------------------------
-
-export function AppProviders({ children }: { children: React.ReactNode }) {
-  useEffect(() => {
-    return subscribeToAppStateFocus();
-  }, []);
-
-  const [queryClient] = useState(() => new QueryClient());
-
-  const [trpcClient] = useState(() =>
-    createTRPCClient<AppRouter>({
-      links: [
-        loggerLink({ enabled: () => __DEV__ }),
-        httpBatchLink({
-          url: `${ENV.API_URL}/api/trpc`,
-          transformer: superjsonTransformer,
-        }),
-      ],
-    }),
-  );
+export function AppProviders({ queryClient, trpcClient, children }: AppProvidersProps) {
+  const navigationTheme = useNavigationTheme();
 
   return (
-    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <KeyboardProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <HeroUINativeProvider config={{ devInfo: { stylingPrinciples: false } }}>
         <QueryClientProvider client={queryClient}>
-          <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
-            <HeroUINativeProvider config={heroUINativeConfig}>{children}</HeroUINativeProvider>
+          <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
+            <ThemeProvider value={navigationTheme}>
+              {children}
+              <StatusBar style="auto" />
+            </ThemeProvider>
           </TRPCProvider>
         </QueryClientProvider>
-      </KeyboardProvider>
-    </SafeAreaProvider>
+      </HeroUINativeProvider>
+    </GestureHandlerRootView>
   );
+}
+
+// Native navigators draw their own backgrounds and headers from this theme.
+// Building it from the HeroUI tokens keeps them the same color as the content.
+function useNavigationTheme(): Theme {
+  const { theme } = useUniwind();
+  const [background, foreground, border, accent, danger] = useThemeColor([
+    "background",
+    "foreground",
+    "border",
+    "accent",
+    "danger",
+  ]);
+  const base = theme === "dark" ? DarkTheme : DefaultTheme;
+
+  return {
+    ...base,
+    colors: { primary: accent, background, card: background, text: foreground, border, notification: danger },
+  };
 }

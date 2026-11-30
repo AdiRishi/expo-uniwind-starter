@@ -1,13 +1,11 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": ["@repo/typescript-config/base.json", "expo/tsconfig.base"],
   "compilerOptions": {
-    "strict": true,
-    "types": ["node"],
+    "types": ["jest", "node"],
     "paths": {
       "@/*": ["./src/*"],
       "@/assets/*": ["./assets/*"]
     }
   },
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
-  "exclude": ["node_modules", "tests"]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
 }
