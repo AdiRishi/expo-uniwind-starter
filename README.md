@@ -2,7 +2,7 @@
 
 # Expo Uniwind Starter
 
-**An Expo app and a typed API in one repo, ready for foldables and coding agents.**
+**All the setup for your next mobile app, already done.**
 
 [![CI](https://github.com/AdiRishi/expo-uniwind-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/AdiRishi/expo-uniwind-starter/actions/workflows/ci.yml)
 ![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
