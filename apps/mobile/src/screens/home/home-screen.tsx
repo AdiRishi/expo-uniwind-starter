@@ -8,6 +8,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { AdaptiveSplit } from "@/components/adaptive-split";
+import { SCREEN_WITHOUT_HEADER, ScreenEdgesContext } from "@/components/screen-padding";
 import { ScreenScrollView } from "@/components/screen-scroll-view";
 import { useAdaptiveLayout } from "@/lib/hinge";
 import { useTRPCClient } from "@/lib/trpc";
@@ -113,24 +114,26 @@ export function HomeScreen() {
     </View>
   );
 
-  if (layout === "stacked") {
-    return (
-      <ScreenScrollView contentClassName="max-w-lg justify-center">
-        {stage}
-        {details}
-      </ScreenScrollView>
-    );
-  }
-
   return (
-    <AdaptiveSplit
-      primary={<ScreenScrollView contentClassName="max-w-lg justify-center">{stage}</ScreenScrollView>}
-      secondary={
-        <ScreenScrollView contentClassName={isTabletop ? "max-w-lg" : "max-w-lg justify-center"}>
+    // Home is a tab without a Stack header, so its content starts at the top of the window.
+    <ScreenEdgesContext value={SCREEN_WITHOUT_HEADER}>
+      {layout === "stacked" ? (
+        // A phone scrolls both panes as one column, which `AdaptiveSplit` does not do.
+        <ScreenScrollView contentClassName="max-w-lg justify-center">
+          {stage}
           {details}
         </ScreenScrollView>
-      }
-    />
+      ) : (
+        <AdaptiveSplit
+          primary={<ScreenScrollView contentClassName="max-w-lg justify-center">{stage}</ScreenScrollView>}
+          secondary={
+            <ScreenScrollView contentClassName={isTabletop ? "max-w-lg" : "max-w-lg justify-center"}>
+              {details}
+            </ScreenScrollView>
+          }
+        />
+      )}
+    </ScreenEdgesContext>
   );
 }
 

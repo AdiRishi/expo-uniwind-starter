@@ -1,9 +1,8 @@
 import { mockHinge } from "./test/helpers/mock-hinge";
 
-// jest-expo stubs every native module function with `jest.fn()`, whose results
-// React Query cannot use. Tests run online.
+// jest-expo stubs every native module function with `jest.fn()`, so the stub
+// of `addNetworkStateListener` returns no subscription for React Query to remove.
 jest.mock("expo-network", () => ({
-  getNetworkStateAsync: async () => ({ isConnected: true }),
   addNetworkStateListener: () => ({ remove: () => undefined }),
 }));
 

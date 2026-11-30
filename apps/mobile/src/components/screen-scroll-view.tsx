@@ -9,16 +9,14 @@ type ScreenScrollViewProps = Omit<ScrollViewProps, "contentContainerClassName"> 
 
 /**
  * The scrolling body of a screen inside native tabs, a native stack, or an
- * `AdaptiveSplit` pane. It pads its content with `useScreenPaddingClassName()`
- * and keeps a focused field above the keyboard. Other `ScrollView` props pass
- * through.
+ * `AdaptiveSplit` pane. It pads its content with `useScreenPaddingClassName()`.
+ * Other `ScrollView` props pass through.
  */
 export function ScreenScrollView({ className = "", contentClassName = "", children, ...props }: ScreenScrollViewProps) {
   const paddingClassName = useScreenPaddingClassName();
 
   return (
     <ScrollView
-      automaticallyAdjustKeyboardInsets
       className={`flex-1 bg-background ${className}`}
       contentContainerClassName={`grow ${paddingClassName}`}
       contentInsetAdjustmentBehavior="automatic"

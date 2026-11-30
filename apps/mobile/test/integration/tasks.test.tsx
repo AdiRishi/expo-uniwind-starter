@@ -96,6 +96,21 @@ describe("Tasks", () => {
     expect(screen.queryByText("1 completed")).not.toBeOnTheScreen();
   });
 
+  test("restores a toggled task when the server cannot be reached", async () => {
+    const user = userEvent.setup();
+    const api = createTestApi();
+    await api.client.tasks.create.mutate({ title: "Stay open" });
+    await renderApp({ initialUrl: "/tasks", api });
+
+    const checkbox = await screen.findByRole("checkbox", { name: "Stay open" });
+    api.setDelay(100);
+    api.setOffline(true);
+    await user.press(checkbox);
+
+    await expect(screen.findByRole("checkbox", { name: "Stay open", checked: true })).resolves.toBeOnTheScreen();
+    await expect(screen.findByRole("checkbox", { name: "Stay open", checked: false })).resolves.toBeOnTheScreen();
+  });
+
   test("recovers from an initial load failure when the user taps Try again", async () => {
     const user = userEvent.setup();
     const api = createTestApi();

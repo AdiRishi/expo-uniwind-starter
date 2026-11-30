@@ -25,8 +25,6 @@ if (process.env.EXPO_OS !== "web") {
   });
 
   onlineManager.setEventListener((setOnline) => {
-    // The listener reports only changes, so read the state the app starts with.
-    void Network.getNetworkStateAsync().then((state) => setOnline(state.isConnected === true));
     const subscription = Network.addNetworkStateListener((state) => setOnline(state.isConnected === true));
     return () => subscription.remove();
   });
