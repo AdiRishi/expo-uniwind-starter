@@ -79,24 +79,15 @@ allowBuilds:
 minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
 
-# Skills that dependencies ship, linked into .agents/skills and .claude/skills.
+# Skills that dependencies ship. pnpm links approved skills into
+# .agents/skills and .claude/skills.
 permissions:
-  "@trpc/server":
-    skills:
-      - adapter-fetch
-      - error-handling
-      - middlewares
-      - server-setup
-      - server-side-calls
-      - trpc-router
-      - validators
   "@trpc/client":
-    skills:
-      - client-setup
-      - links
+    skills: false
+  "@trpc/server":
+    skills: false
   "@trpc/tanstack-react-query":
-    skills:
-      - react-query-setup
+    skills: false
   e2e:
     skills:
       - e2e

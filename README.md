@@ -65,7 +65,7 @@ Press **Send a request** on the Home screen. When a round trip time comes back, 
 
 <img src="docs/media/t3-code.webp" alt="T3 Code with an agent thread on the left and the iPhone Duo simulator in a 3D view on the right. The agent reports that it sent a request, checked the layout in the laptop stand view, and tapped the Effect layer.">
 
-The repo is set up so coding agents can work in it well. Short `AGENTS.md` files hold what the code can't show. Skills for Uniwind and HeroUI Native ship in the repo. pnpm links the skills that tRPC and e2e ship with each installed version, and the repo includes the Effect v4 source, because v4 is newer than most models' training data. Lint errors explain the package boundaries. `pnpm bootstrap` readies a fresh worktree in one command.
+The repo is set up so coding agents can work in it well. Short `AGENTS.md` files hold what the code can't show. Skills for Uniwind and HeroUI Native ship in the repo. pnpm links the skill that e2e ships, and the repo includes the Effect v4 source, because v4 is newer than most models' training data. Lint errors explain the package boundaries. `pnpm bootstrap` readies a fresh worktree in one command.
 
 Open it in [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex), or [T3 Code](https://t3.codes) and ask for a feature.
 
