@@ -1,113 +1,93 @@
+<div align="center">
+
 # Expo Uniwind Starter
 
-A mobile app starter with an Expo app styled with Uniwind and HeroUI Native, and a tRPC and Effect API hosted on Cloudflare Workers.
+**Everything a new mobile project needs, already set up and working together.**
 
-## Packages
+[![CI](https://github.com/AdiRishi/expo-uniwind-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/AdiRishi/expo-uniwind-starter/actions/workflows/ci.yml)
+![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
+![Effect v4](https://img.shields.io/badge/Effect-v4-1d54de)
+[![MIT license](https://img.shields.io/badge/license-MIT-1d54de)](LICENSE)
 
-- `apps/mobile`: Expo Router app with native tabs, Uniwind (Tailwind CSS 4), HeroUI Native, TanStack Query, TanStack Form, and a tRPC client.
-- `apps/server`: Nitro server that deploys to Cloudflare Workers. Data stays in memory by default, so local runs need no Cloudflare account.
-- `packages/api`: host-free tRPC router backed by Effect v4 services.
-- `packages/contracts`: Zod schemas shared by forms in the app and procedure inputs in the API.
+<img src="docs/media/hero.webp" width="820" alt="The starter running on an iPhone Duo simulator. The closed phone unfolds to half open and the layout changes from one column to two. The view turns to show the device from both sides, then the device opens flat. A request lights each layer of the stack on its way to the server and back. The device then folds into a laptop pose, and the Tasks example opens with its form on the upright half.">
 
-## Prerequisites
+[What it is](#-what-it-is) · [Quick start](#-quick-start) · [Agent ready](#-agent-ready) · [What's inside](#-whats-inside)
 
-- Node.js matching `.node-version` and pnpm matching `packageManager` in `package.json`.
-- For iOS: macOS with Xcode. Use Xcode 27.1 or later to build for iPhone Duo.
-- For Android: Android Studio with an emulator or device.
+</div>
 
-## Start a new project
+## 🚀 What it is
 
-1. Copy the starter without git history:
+A starter for building a mobile app with a real backend. It's an [Expo](https://expo.dev) app, a typed API, and the server that hosts it, in one monorepo.
 
-   ```sh
-   npx degit AdiRishi/expo-uniwind-starter my-app
-   cd my-app
-   git init
-   ```
+`create-expo-app` gives you a good app to start from. This picks up where it leaves off. The API, the shared types, the styling, the linting, and the deployment are set up too.
 
-2. Rename the project using a kebab-case name:
+**What's wired in**
 
-   ```sh
-   pnpm rename my-app
-   ```
+- **[Expo](https://expo.dev) SDK 58** with [Expo Router](https://docs.expo.dev/router/introduction/) and native tabs, headers, and sheets.
+- **[Uniwind](https://uniwind.dev)** and **[HeroUI Native](https://heroui.com/docs/native/getting-started)** for [Tailwind CSS](https://tailwindcss.com) styling and ready-made components, in light and dark.
+- **[tRPC](https://trpc.io)**, so the app calls the API with full types and no codegen.
+- **[Effect](https://effect.website) v4** for services, typed errors, and tracing behind every procedure.
+- **[Nitro](https://nitro.build)** to serve it from [Cloudflare Workers](https://workers.cloudflare.com). It keeps its data in memory until you give it a database, so you need no accounts to get started.
+- **[TanStack Query](https://tanstack.com/query)** and **[TanStack Form](https://tanstack.com/form)**, with [Zod](https://zod.dev) schemas that the form and the API share.
+- **[expo-hinge](https://docs.expo.dev/versions/latest/sdk/hinge/)** layouts that follow the screen on phones, tablets, and foldables like the iPhone Duo.
+- **[Turborepo](https://turborepo.com)**, **[pnpm](https://pnpm.io)**, and **[Oxlint and Oxfmt](https://oxc.rs)** for cached builds, linting, and formatting.
 
-   This updates the package name, app identity, bundle identifiers, Worker name, Turbo remote cache `teamId`, and this title.
+**Why start here?** It's a mature starting point. These tools take real time to set up well together. Here that work is already done, in a structure that holds up as the app grows, so you can get straight to building.
 
-3. If you want a different reverse-domain prefix, change `BUNDLE_ID` in `apps/mobile/app.config.ts` before your first store build.
-4. Replace the icons and splash image in `apps/mobile/assets/`.
-5. Run `pnpm install`, then `pnpm check` and `pnpm test`.
+## ⚡ Quick start
 
-## Run locally
-
-1. Install dependencies:
-
-   ```sh
-   pnpm install
-   ```
-
-2. Build and install the development client and start Metro:
-
-   ```sh
-   pnpm ios       # or: pnpm android
-   ```
-
-3. In another terminal, start the API server:
-
-   ```sh
-   pnpm dev:server
-   ```
-
-   The API listens on `http://localhost:3000`.
-
-Rebuild with `pnpm ios` or `pnpm android` (`expo run:ios` / `expo run:android`) whenever you add a native library or change `apps/mobile/app.config.ts`, or run `pnpm prebuild` for a clean native regenerate. Once the dev client is installed, start the API server in one terminal with `pnpm dev:server` and start Metro in another with `pnpm dev` (or use `pnpm ios` / `pnpm android` directly). Because these scripts invoke the Expo CLI directly, you can pass flags straight through (such as `pnpm ios --device "iPhone Duo"` or `pnpm dev --clear`).
-
-On an Android emulator, `localhost` points to the emulator itself. Run `adb reverse tcp:3000 tcp:3000`, or copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000`.
-
-In a new git worktree, run `pnpm bootstrap` to copy gitignored env files from `.worktreeinclude`, install dependencies, and generate types. If you run a second checkout at the same time, pass free ports because `nitro dev` does not report port 3000 collisions:
+You need Node.js 26, pnpm, and Xcode or Android Studio.
 
 ```sh
-PORT=3001 pnpm dev:server
-RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
+npx degit AdiRishi/expo-uniwind-starter my-app
+cd my-app
+git init
+pnpm rename my-app
+pnpm install
 ```
 
-## Commands
+Then start the app and the API, each in its own terminal:
 
-Run these from the repo root:
+```sh
+pnpm ios          # or: pnpm android
+```
 
-| Command                                      | What it does                                                                |
-| -------------------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                                   | Starts Expo Metro (`expo start`).                                           |
-| `pnpm dev:server`                            | Starts the API server (`nitro dev`).                                        |
-| `pnpm ios`, `pnpm android`                   | Builds, installs, and launches the native dev client (`expo run:*`).        |
-| `pnpm prebuild`                              | Regenerates native `ios/` and `android/` folders (`expo prebuild --clean`). |
-| `pnpm check`                                 | Runs lint, typecheck, and formatting checks.                                |
-| `pnpm lint`, `pnpm typecheck`, `pnpm format` | Runs lint, typecheck, or formatter on its own.                              |
-| `pnpm fix`                                   | Regenerates types, applies lint fixes, and formats files.                   |
-| `pnpm test`                                  | Runs unit and integration tests (builds the Worker first).                  |
-| `pnpm test:e2e:ios`, `pnpm test:e2e:android` | Runs deterministic mobile E2E tests on one platform.                        |
-| `pnpm build`                                 | Builds the server Worker.                                                   |
-| `pnpm deploy:server`                         | Builds and deploys the server to Cloudflare.                                |
+```sh
+pnpm dev:server
+```
 
-Turbo caches `check`, `test`, and `build`. Target one package with `--filter`, such as `pnpm test --filter=@repo/mobile`.
+Press **Send a request** on the Home screen. When a round trip time comes back, the app and the API are talking.
 
-## Remove the Tasks example
+> [!TIP]
+> **And that's it 🎉🎉 Now go build your own thing.**
 
-Tasks is an end-to-end example feature across all four packages. The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature.
+## 🤖 Agent ready
 
-1. Delete the `tasks` files and folders in `packages/contracts`, `packages/api`, and `apps/mobile` (including their tests).
-2. Run `pnpm check` and remove the remaining imports and mounts in `packages/contracts/src/index.ts`, `packages/api/src/`, and `apps/mobile/src/app/(tabs)/_layout.tsx`. Leave `export {};` in `packages/contracts/src/index.ts` and `Layer.empty` for `layerMemory` and `layerDevMemory` in `packages/api/src/services.ts` until you add your first feature.
-3. Run `pnpm fix`, `pnpm check`, `pnpm test`, and `pnpm build`.
+<img src="docs/media/t3-code.webp" alt="T3 Code with an agent thread on the left and the iPhone Duo simulator in a 3D view on the right. The agent reports that it sent a request, checked the layout in the laptop stand view, and tapped the Effect layer.">
 
-Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, `pressHeaderButton` in `apps/mobile/test/helpers/render-app.tsx`, and the `ReanimatedSwipeable` mock in `apps/mobile/jest.setup.ts`. Remove them if your app does not need forms, header buttons, or swipeable rows. `AdaptiveSplit`, `src/lib/hinge.ts`, `expo-hinge`, the theme tokens in `src/global.css`, and the `system.ping` procedure that Home calls stay behind for your own screens. Replace the placeholder Home screen in `apps/mobile/src/screens/home/` when you build your own.
+The repo is set up so coding agents can work in it well. Short `AGENTS.md` files hold what the code can't show. Skills for Uniwind and HeroUI Native ship in the repo, and so does the Effect v4 source, because v4 is newer than most models' training data. Lint errors explain the package boundaries. `pnpm bootstrap` readies a fresh worktree in one command.
 
-## Deploy
+Open it in [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex), or [T3 Code](https://t3.codes) and ask for a feature.
 
-- **Database:** `apps/server/routes/api/trpc/[...path].ts` uses `layerDevMemory` by default. Before deploying, replace it with an Effect layer backed by your database that provides every service in `ApiServices`. Add Cloudflare bindings to `apps/server/wrangler.jsonc` and run `pnpm typegen`.
-- **Server:** Authenticate with `pnpm --filter @repo/server exec wrangler login` (or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), then run `pnpm deploy:server`.
-- **Mobile (EAS):** From `apps/mobile`, run `eas-cli` `login`, `init`, and `build` against the `development`, `preview`, or `production` profiles in `eas.json`. Because `app.config.ts` is dynamic, add `extra.eas.projectId` manually if `eas init` prints one, and set `EXPO_PUBLIC_API_URL` in EAS to your deployed Worker URL before preview or production builds.
+## 📦 What's inside
 
-## Coding agents and architecture
+| Path                 | What lives there                                                          |
+| -------------------- | ------------------------------------------------------------------------- |
+| `apps/mobile`        | The Expo app: screens, navigation, styling, and the tRPC client.          |
+| `apps/server`        | The Nitro server that hosts the API and deploys to Cloudflare Workers.    |
+| `packages/api`       | The tRPC router and its Effect services. It knows nothing about its host. |
+| `packages/contracts` | The Zod schemas that the app's forms and the API's inputs share.          |
 
-- Project instructions live in `AGENTS.md` and `apps/mobile/AGENTS.md`. For Expo's official agent plugin, skills, and MCP server setup, see [Expo AI agents](https://docs.expo.dev/agents.md).
-- The `uniwind` and `heroui-native` skills are vendored in `.agents/skills/`, linked from `.claude/skills/`, and pinned in `skills-lock.json`.
-- Architecture trade-offs live in [docs/adr/](docs/adr/README.md).
+The Tasks example runs through all four, so there's a working feature to copy from.
+
+## 📝 License
+
+[MIT](LICENSE)
+
+---
+
+<div align="center">
+
+Made with ❤️
+
+</div>
