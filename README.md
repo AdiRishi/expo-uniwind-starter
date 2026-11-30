@@ -17,7 +17,9 @@
 
 ## 🚀 What it is
 
-`create-expo-app` hands you an app and a week of plumbing. This starter hands you the [Expo](https://expo.dev) app, a typed API, and the server that hosts it, already wired together in one monorepo.
+A starter for building a mobile app with a real backend. It's an [Expo](https://expo.dev) app, a typed API, and the server that hosts it, set up in one monorepo and already working together.
+
+`create-expo-app` gives you a good app to start from. This picks up where it leaves off. The API, the shared types, the styling, the linting, and the deployment are set up too.
 
 **What's wired in**
 
@@ -30,13 +32,13 @@
 - **[expo-hinge](https://docs.expo.dev/versions/latest/sdk/hinge/)** layouts that follow the screen on phones, tablets, and foldables like the iPhone Duo.
 - **[Turborepo](https://turborepo.com)**, **[pnpm](https://pnpm.io)**, and **[Oxlint and Oxfmt](https://oxc.rs)** for cached builds, linting, and formatting.
 
-**Why start here?** It's a mature starting point. Everything above is arranged the way you'd have it a year into the project, so day one goes to your first feature.
+**Why start here?** It's a mature starting point. These tools take real time to set up well together. Here that work is already done, in a structure that holds up as the app grows, so you can get straight to building.
 
 ## 🤖 Agent ready
 
 <img src="docs/media/t3-code.webp" alt="T3 Code with an agent thread on the left and the iPhone Duo simulator in a 3D view on the right. The agent reports that it sent a request, checked the layout in the laptop stand view, and tapped the Effect layer.">
 
-This repo tells coding agents the rules up front. Short `AGENTS.md` files hold what the code can't show. Skills for Uniwind and HeroUI Native ship in the repo, and so does the Effect v4 source, because v4 is newer than most models' training data. Lint errors explain the package boundaries. `pnpm bootstrap` readies a fresh worktree in one command.
+The repo is set up so coding agents can work in it well. Short `AGENTS.md` files hold what the code can't show. Skills for Uniwind and HeroUI Native ship in the repo, and so does the Effect v4 source, because v4 is newer than most models' training data. Lint errors explain the package boundaries. `pnpm bootstrap` readies a fresh worktree in one command.
 
 Open it in [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex), or [T3 Code](https://t3.codes) and ask for a feature.
 
