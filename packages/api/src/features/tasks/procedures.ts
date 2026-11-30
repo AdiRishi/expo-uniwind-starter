@@ -1,6 +1,6 @@
 import { DateTime, Effect } from "effect";
 
-import { createTaskSchema, taskIdSchema, type Task } from "@repo/contracts";
+import { createTaskSchema, taskIdSchema, updateTaskSchema, type Task } from "@repo/contracts";
 
 import { publicProcedure, router } from "../../trpc";
 import { TaskRepo } from "./service";
@@ -16,6 +16,8 @@ export const tasksRouter = router({
         const task: Task = {
           id: crypto.randomUUID(),
           title: input.title,
+          notes: input.notes ?? "",
+          priority: input.priority ?? "normal",
           completed: false,
           createdAt: DateTime.formatIso(now),
         };
@@ -25,9 +27,25 @@ export const tasksRouter = router({
     ),
   ),
 
+  update: publicProcedure.input(updateTaskSchema).mutation(({ ctx, input }) =>
+    ctx.run(
+      TaskRepo.use((repo) =>
+        repo.update(input.id, {
+          ...(input.title !== undefined ? { title: input.title } : {}),
+          ...(input.notes !== undefined ? { notes: input.notes } : {}),
+          ...(input.priority !== undefined ? { priority: input.priority } : {}),
+        }),
+      ),
+    ),
+  ),
+
   toggle: publicProcedure
     .input(taskIdSchema)
     .mutation(({ ctx, input }) => ctx.run(TaskRepo.use((repo) => repo.toggle(input.id)))),
+
+  remove: publicProcedure
+    .input(taskIdSchema)
+    .mutation(({ ctx, input }) => ctx.run(TaskRepo.use((repo) => repo.remove(input.id)))),
 
   clearCompleted: publicProcedure.mutation(({ ctx }) => ctx.run(TaskRepo.use((repo) => repo.removeCompleted))),
 });

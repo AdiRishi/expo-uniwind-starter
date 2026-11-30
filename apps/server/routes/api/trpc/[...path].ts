@@ -1,9 +1,9 @@
 import type { FetchableObject } from "nitro/h3";
 
-import { createFetchHandler, layerMemory } from "@repo/api";
+import { createFetchHandler, layerDevMemory } from "@repo/api";
 
-// `layerMemory` keeps data in the server's memory. Pass a layer backed by a
-// database here before you deploy.
+// `layerDevMemory` keeps starter data in the server's memory. Pass a layer
+// backed by a database here before you deploy.
 export default {
-  fetch: createFetchHandler(layerMemory, "/api/trpc"),
+  fetch: createFetchHandler(layerDevMemory, "/api/trpc"),
 } satisfies FetchableObject;

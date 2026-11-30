@@ -6,13 +6,16 @@ import { Button } from "heroui-native/button";
 import { FieldError } from "heroui-native/field-error";
 import { Input } from "heroui-native/input";
 import { Typography } from "heroui-native/text";
+import { TextArea } from "heroui-native/text-area";
 import { TextField } from "heroui-native/text-field";
 import { View } from "react-native";
 
-import { createTaskSchema } from "@repo/contracts";
+import { createTaskSchema, type CreateTaskInput } from "@repo/contracts";
 
 import { useTRPC } from "@/lib/trpc";
 import { getTrpcErrorMessage } from "@/lib/trpc-error";
+
+import { PriorityPicker } from "./priority-picker";
 
 export function NewTaskScreen() {
   const trpc = useTRPC();
@@ -24,8 +27,14 @@ export function NewTaskScreen() {
     }),
   );
 
+  const defaultValues: CreateTaskInput = {
+    title: "",
+    notes: "",
+    priority: "normal",
+  };
+
   const form = useForm({
-    defaultValues: { title: "" },
+    defaultValues,
     // Validate on submit, then again on every change until the field is valid.
     validationLogic: revalidateLogic(),
     validators: { onDynamic: createTaskSchema },
@@ -63,6 +72,26 @@ export function NewTaskScreen() {
             <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
           </TextField>
         )}
+      </form.Field>
+
+      <form.Field name="notes">
+        {(field) => (
+          <TextField isInvalid={field.state.meta.errors.length > 0}>
+            <TextArea
+              accessibilityLabel="Notes"
+              className="min-h-20"
+              placeholder="Add notes (optional)"
+              value={field.state.value ?? ""}
+              onBlur={field.handleBlur}
+              onChangeText={field.handleChange}
+            />
+            <FieldError>{field.state.meta.errors[0]?.message}</FieldError>
+          </TextField>
+        )}
+      </form.Field>
+
+      <form.Field name="priority">
+        {(field) => <PriorityPicker value={field.state.value ?? "normal"} onChange={field.handleChange} />}
       </form.Field>
 
       <Button isDisabled={createTask.isPending} onPress={() => void form.handleSubmit()}>
