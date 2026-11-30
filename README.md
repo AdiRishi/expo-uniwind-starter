@@ -12,7 +12,7 @@ You need no accounts and no database.
 ![Effect v4](https://img.shields.io/badge/Effect-v4-1d54de)
 [![MIT license](https://img.shields.io/badge/license-MIT-1d54de)](LICENSE)
 
-<img src="docs/media/hero.webp" width="820" alt="The starter running on an iPhone Duo simulator. The device folds from open to tabletop posture and the layout follows. A request lights each layer of the stack on its way to the server and back. The Tasks example then opens with its form on the upright half of the screen.">
+<img src="docs/media/hero.webp" width="820" alt="The starter running on an iPhone Duo simulator. The closed phone unfolds to half open and the layout changes from one column to two. The view turns to show the device from both sides, then the device opens flat. A request lights each layer of the stack on its way to the server and back. The device then folds into a laptop pose, and the Tasks example opens with its form on the upright half.">
 
 <sub>Recorded on an iPhone Duo simulator in the T3 Code device panel, against the real API.</sub>
 
