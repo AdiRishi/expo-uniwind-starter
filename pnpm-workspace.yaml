@@ -75,4 +75,6 @@ allowBuilds:
   esbuild: true
   workerd: true
 
+# Minutes. Matches the 1-day cooldown in .ncurc.json.
+minimumReleaseAge: 1440
 minimumReleaseAgeStrict: true
