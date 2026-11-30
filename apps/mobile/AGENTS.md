@@ -5,6 +5,7 @@
 - Keep route files in `src/app/` thin. Put screen UI and screen-local components under `src/screens/`.
 - Style with Uniwind `className` props and HeroUI Native subpath imports such as `heroui-native/button`. This overrides the `expo-native-ui` skill, which says Tailwind is unsupported.
 - Keep navigation chrome native using `NativeTabs` (`sidebarAdaptable`), `Stack` headers, `Stack.Toolbar`, and routes with `presentation: "formSheet"`, so iOS moves it into the iPhone Duo side rail or iPad sidebar.
-- Use `AdaptiveSplit` (`src/components/adaptive-split.tsx`) for two-pane screens on wide windows and foldables in tabletop posture. Choose layouts with `useAdaptiveLayout()` from `src/lib/hinge.ts`, which reads only the hinge status. Read the hinge angle only in animations, through `useAnimatedHinge`.
-- Wrap scrolling screens in `ScreenScrollView` so horizontal safe areas are padded.
+- Give each screen body a `ScreenScrollView`, or a `FlatList` whose `contentContainerClassName` includes `useScreenPaddingClassName()`. Both pad the safe areas and, on Android, the status bar of a screen without a header.
+- Use `AdaptiveSplit` (`src/components/adaptive-split.tsx`) to arrange two pane bodies on wide windows and foldables in tabletop posture. Choose layouts with `useAdaptiveLayout()` from `src/lib/hinge.ts`, which reads only the hinge status. Read the hinge angle only in animations, through `useAnimatedHinge`.
+- Prefer HeroUI Native components such as `Surface`, `Chip`, and `Button` over hand-styled views.
 - The app runs in `expo-dev-client`, not Expo Go. Rebuild with `pnpm ios` or `pnpm android` after adding a native library or changing `app.config.ts`.

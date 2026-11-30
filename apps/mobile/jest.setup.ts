@@ -1,10 +1,9 @@
-import { useSyncExternalStore as mockUseSyncExternalStore } from "react";
-
 import { mockHinge } from "./test/helpers/mock-hinge";
 
-// jest-expo stubs every native module function with `jest.fn()`, so the stub
-// of `addNetworkStateListener` returns no subscription for React Query to remove.
+// jest-expo stubs every native module function with `jest.fn()`, whose results
+// React Query cannot use. Tests run online.
 jest.mock("expo-network", () => ({
+  getNetworkStateAsync: async () => ({ isConnected: true }),
   addNetworkStateListener: () => ({ remove: () => undefined }),
 }));
 
@@ -13,8 +12,7 @@ jest.mock("expo-network", () => ({
 jest.mock("expo-hinge", () => ({
   isAvailable: () => mockHinge.get() !== null,
   getHinge: mockHinge.get,
-  useHinge: () => mockUseSyncExternalStore(mockHinge.subscribe, mockHinge.get),
-  addHingeListener: () => ({ remove: () => undefined }),
+  addHingeListener: (listener: () => void) => ({ remove: mockHinge.subscribe(listener) }),
 }));
 
 jest.mock("expo-hinge/reanimated", () => ({

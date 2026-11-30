@@ -1,40 +1,32 @@
-import type { ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { ScrollView, View, type ScrollViewProps } from "react-native";
 
-type SafeHorizontalEdges = "both" | "left" | "right" | "none";
+import { useScreenPaddingClassName } from "./screen-padding";
 
-type ScreenScrollViewProps = {
+type ScreenScrollViewProps = Omit<ScrollViewProps, "contentContainerClassName"> & {
   /** Classes for the content column, such as its maximum width. */
-  className?: string;
-  /** Which horizontal edges receive safe-area padding. Defaults to `"both"`. */
-  safeHorizontalEdges?: SafeHorizontalEdges;
-  children: ReactNode;
-};
-
-const HORIZONTAL_PADDING: Record<SafeHorizontalEdges, string> = {
-  both: "px-safe-offset-4",
-  left: "pl-safe-offset-4 pr-4",
-  right: "pl-4 pr-safe-offset-4",
-  none: "px-4",
+  contentClassName?: string;
 };
 
 /**
- * The scrolling body of a screen inside native tabs or a native stack.
- *
- * The scroll view insets its content for the status bar, header, and tab bar.
- * It does not inset for the left and right safe areas, such as the iPhone Duo
- * side rail or a landscape notch, so the content container pads for them.
+ * The scrolling body of a screen inside native tabs, a native stack, or an
+ * `AdaptiveSplit` pane. It pads its content with `useScreenPaddingClassName()`
+ * and keeps a focused field above the keyboard. Other `ScrollView` props pass
+ * through.
  */
-export function ScreenScrollView({ className = "", safeHorizontalEdges = "both", children }: ScreenScrollViewProps) {
+export function ScreenScrollView({ className = "", contentClassName = "", children, ...props }: ScreenScrollViewProps) {
+  const paddingClassName = useScreenPaddingClassName();
+
   return (
     <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName={`grow py-6 ${HORIZONTAL_PADDING[safeHorizontalEdges]}`}
+      automaticallyAdjustKeyboardInsets
+      className={`flex-1 bg-background ${className}`}
+      contentContainerClassName={`grow ${paddingClassName}`}
       contentInsetAdjustmentBehavior="automatic"
-      keyboardDismissMode="interactive"
+      keyboardDismissMode={process.env.EXPO_OS === "ios" ? "interactive" : "on-drag"}
       keyboardShouldPersistTaps="handled"
+      {...props}
     >
-      <View className={`w-full flex-1 gap-6 self-center ${className}`}>{children}</View>
+      <View className={`w-full flex-1 gap-6 self-center ${contentClassName}`}>{children}</View>
     </ScrollView>
   );
 }

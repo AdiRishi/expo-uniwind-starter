@@ -3,69 +3,69 @@ import { View } from "react-native";
 
 import { useAdaptiveLayout } from "@/lib/hinge";
 
-import { ScreenScrollView } from "./screen-scroll-view";
+import { ScreenEdgesContext, type ScreenEdges } from "./screen-padding";
 
 type AdaptiveSplitProps = {
+  /** The pane a phone shows on its own. */
   primary: ReactNode;
+  /** The pane that joins `primary` on wide windows and in tabletop posture. */
   secondary: ReactNode;
-  /**
-   * What the `stacked` layout shows. `"both"` scrolls the panes as one column.
-   * `"primary"` shows only `primary`, for screens that reach `secondary`
-   * another way, such as a sheet.
-   */
-  stacked?: "both" | "primary";
   /**
    * Which pane sits on the upright half in tabletop posture. Put a form there,
    * because the keyboard opens over the flat half.
    */
   tabletopUpper?: "primary" | "secondary";
-  /** Classes for each pane's content column, such as its maximum width. */
-  contentClassName?: string;
 };
 
+const WHOLE_WINDOW: ScreenEdges = { top: true, left: true, right: true };
+const LEFT_COLUMN: ScreenEdges = { top: true, left: true, right: false };
+const RIGHT_COLUMN: ScreenEdges = { top: true, left: false, right: true };
+const LOWER_HALF: ScreenEdges = { top: false, left: true, right: true };
+
 /**
- * Two scrolling panes that follow `useAdaptiveLayout()`: one column on phones,
- * two columns on wide windows, and a top and a bottom half on a foldable in
- * tabletop posture, with a gap over the hinge.
+ * Arranges two panes by `useAdaptiveLayout()`: `primary` alone on phones, two
+ * columns on wide windows, and a top and a bottom half on a foldable in
+ * tabletop posture, with a gap over the hinge. Each pane renders its own body,
+ * such as a `ScreenScrollView` or a list padded with
+ * `useScreenPaddingClassName()`.
  */
-export function AdaptiveSplit({
-  primary,
-  secondary,
-  stacked = "both",
-  tabletopUpper = "primary",
-  contentClassName = "",
-}: AdaptiveSplitProps) {
+export function AdaptiveSplit({ primary, secondary, tabletopUpper = "primary" }: AdaptiveSplitProps) {
   const layout = useAdaptiveLayout();
-
-  if (layout === "stacked") {
-    return (
-      <ScreenScrollView className={contentClassName}>
-        {primary}
-        {stacked === "both" && secondary}
-      </ScreenScrollView>
-    );
-  }
-
+  const isStacked = layout === "stacked";
   const isTabletop = layout === "tabletop";
-  const direction = isTabletop ? (tabletopUpper === "primary" ? "flex-col" : "flex-col-reverse") : "flex-row";
+  const isPrimaryUpper = tabletopUpper === "primary";
 
-  // Side-by-side and tabletop render the same tree, so folding a device
-  // between them keeps each pane's scroll position and state.
+  const primaryEdges = isStacked
+    ? WHOLE_WINDOW
+    : isTabletop
+      ? isPrimaryUpper
+        ? WHOLE_WINDOW
+        : LOWER_HALF
+      : LEFT_COLUMN;
+  const secondaryEdges = isTabletop ? (isPrimaryUpper ? LOWER_HALF : WHOLE_WINDOW) : RIGHT_COLUMN;
+  const direction = isTabletop ? (isPrimaryUpper ? "flex-col" : "flex-col-reverse") : "flex-row";
+
+  // Every layout renders the same tree and only hides `secondary` on phones,
+  // so folding or unfolding a device keeps each pane's scroll position and
+  // state. A scroll view that mounts after its screen appears also misses the
+  // iOS header inset.
   return (
     <View className={`flex-1 bg-background ${direction}`}>
-      <ScreenScrollView className={contentClassName} safeHorizontalEdges={isTabletop ? "both" : "left"}>
-        {primary}
-      </ScreenScrollView>
+      <ScreenEdgesContext value={primaryEdges}>{primary}</ScreenEdgesContext>
       <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        className={isTabletop ? "h-12 items-center justify-center" : "w-6"}
+        className={isStacked ? "hidden" : isTabletop ? "h-12 items-center justify-center" : "w-6"}
       >
         {isTabletop && <View className="h-1 w-10 rounded-full bg-border" />}
       </View>
-      <ScreenScrollView className={contentClassName} safeHorizontalEdges={isTabletop ? "both" : "right"}>
-        {secondary}
-      </ScreenScrollView>
+      <View
+        accessibilityElementsHidden={isStacked}
+        importantForAccessibility={isStacked ? "no-hide-descendants" : "auto"}
+        className={isStacked ? "hidden" : "flex-1"}
+      >
+        <ScreenEdgesContext value={secondaryEdges}>{secondary}</ScreenEdgesContext>
+      </View>
     </View>
   );
 }

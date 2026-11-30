@@ -1,8 +1,9 @@
-import { useHinge, type Hinge } from "expo-hinge";
+import { addHingeListener, getHinge, type HingeStatus } from "expo-hinge";
+import { useSyncExternalStore } from "react";
 import { useWindowDimensions } from "react-native";
 
 export { useAnimatedHinge } from "expo-hinge/reanimated";
-export type { Hinge };
+export type { Hinge, HingeStatus } from "expo-hinge";
 
 /** Matches `--breakpoint-md` in `src/global.css` (Android medium window size class). */
 export const MEDIUM_BREAKPOINT = 600;
@@ -24,24 +25,34 @@ export type WindowSize = {
 };
 
 /**
- * Chooses a layout from the hinge status and the window size. It never reads
- * the hinge angle, so the layout changes only when the status does.
+ * Chooses a layout from the hinge status and the window size.
  *
  * `expo-hinge` does not report which way the hinge runs, so a window taller
  * than wide stands in for a hinge across it. That holds on iPhone Duo and
  * Pixel Fold, but a device whose inner screen is taller than wide, such as
  * Galaxy Z Fold, reads its book posture as tabletop.
  */
-export function resolveAdaptiveLayout(hinge: Hinge | null, { width, height }: WindowSize): AdaptiveLayout {
-  if (hinge?.status === "partiallyOpen" && height > width) {
+export function resolveAdaptiveLayout(status: HingeStatus | null, { width, height }: WindowSize): AdaptiveLayout {
+  if (status === "partiallyOpen" && height > width) {
     return "tabletop";
   }
   return width >= MEDIUM_BREAKPOINT ? "side-by-side" : "stacked";
 }
 
+function subscribeToHinge(onChange: () => void) {
+  const subscription = addHingeListener(onChange);
+  return () => subscription.remove();
+}
+
+const getHingeStatus = () => getHinge()?.status ?? null;
+
+/**
+ * The layout for the current window. It re-renders when the hinge status
+ * changes, not on every angle update while the device folds.
+ */
 export function useAdaptiveLayout(): AdaptiveLayout {
-  const hinge = useHinge();
+  const status = useSyncExternalStore(subscribeToHinge, getHingeStatus);
   const size = useWindowDimensions();
 
-  return resolveAdaptiveLayout(hinge, size);
+  return resolveAdaptiveLayout(status, size);
 }

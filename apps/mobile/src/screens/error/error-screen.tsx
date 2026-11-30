@@ -1,8 +1,9 @@
 import { SymbolView } from "expo-symbols";
 import { Button } from "heroui-native/button";
 import { useThemeColor } from "heroui-native/hooks";
-import { Typography } from "heroui-native/text";
 import { View } from "react-native";
+
+import { StatusMessage } from "@/components/status-message";
 
 type ErrorScreenProps = {
   title: string;
@@ -23,17 +24,11 @@ export function ErrorScreen({ title, message, actionLabel, onAction }: ErrorScre
           tintColor={danger}
         />
       </View>
-      <View className="max-w-sm items-center gap-2">
-        <Typography type="h3" align="center">
-          {title}
-        </Typography>
-        <Typography color="muted" align="center">
-          {message}
-        </Typography>
-      </View>
-      <Button className="w-full max-w-sm" onPress={onAction}>
-        {actionLabel}
-      </Button>
+      <StatusMessage message={message} title={title}>
+        <Button className="w-full max-w-sm" onPress={onAction}>
+          {actionLabel}
+        </Button>
+      </StatusMessage>
     </View>
   );
 }

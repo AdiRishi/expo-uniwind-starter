@@ -7,7 +7,7 @@ export function NewTaskScreen() {
   const router = useRouter();
 
   return (
-    <View className="px-5 pt-8 pb-safe-offset-5">
+    <View className="pt-8 px-safe-offset-5 pb-safe-offset-5">
       <NewTaskForm autoFocus onCreated={() => router.back()} />
     </View>
   );

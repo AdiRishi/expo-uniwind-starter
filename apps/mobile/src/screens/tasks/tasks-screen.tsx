@@ -6,7 +6,9 @@ import { Button } from "heroui-native/button";
 import { Checkbox } from "heroui-native/checkbox";
 import { ControlField } from "heroui-native/control-field";
 import { Spinner } from "heroui-native/spinner";
+import { Surface } from "heroui-native/surface";
 import { Typography } from "heroui-native/text";
+import type { ReactElement } from "react";
 import { Pressable, View } from "react-native";
 import ReanimatedSwipeable from "react-native-gesture-handler/ReanimatedSwipeable";
 import Animated, {
@@ -20,6 +22,9 @@ import Animated, {
 import type { Task } from "@repo/contracts";
 
 import { AdaptiveSplit } from "@/components/adaptive-split";
+import { useScreenPaddingClassName } from "@/components/screen-padding";
+import { ScreenScrollView } from "@/components/screen-scroll-view";
+import { StatusMessage } from "@/components/status-message";
 import { useAdaptiveLayout } from "@/lib/hinge";
 import { useScreenQuery } from "@/lib/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -31,9 +36,10 @@ import { useTaskMutations } from "./use-task-mutations";
 export function TasksScreen() {
   const trpc = useTRPC();
   const router = useRouter();
-  const layout = useAdaptiveLayout();
   const tasks = useScreenQuery(trpc.tasks.list.queryOptions());
   const { toggleTask, removeTask, clearCompleted } = useTaskMutations();
+  // Phones open the form in a sheet. Wider windows show it beside the list.
+  const isStacked = useAdaptiveLayout() === "stacked";
 
   const toggle = (task: Task) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -45,27 +51,18 @@ export function TasksScreen() {
     removeTask.mutate({ id: task.id });
   };
 
-  // Phones open the form in a sheet. Wider windows show it beside the list.
-  const isStacked = layout === "stacked";
-
-  const list = tasks.isPending ? (
-    <Spinner className="mt-16 self-center" />
+  const emptyState = tasks.isPending ? (
+    <Spinner className="self-center" />
   ) : tasks.isError ? (
-    <View className="mt-16 items-center gap-4">
-      <Typography align="center" color="muted">
-        {getTrpcErrorMessage(tasks.error, "Couldn't load tasks. Check that the API server is running.")}
-      </Typography>
+    <StatusMessage
+      message={getTrpcErrorMessage(tasks.error, "Couldn't load tasks. Check that the API server is running.")}
+    >
       <Button variant="secondary" onPress={() => void tasks.refetch()}>
         Try again
       </Button>
-    </View>
-  ) : tasks.data.length === 0 ? (
-    <View className="mt-16 items-center gap-1">
-      <Typography type="h4">No tasks yet</Typography>
-      <Typography color="muted">{isStacked ? "Add one to get started." : "Add one with the form."}</Typography>
-    </View>
+    </StatusMessage>
   ) : (
-    <TaskList tasks={tasks.data} onClearCompleted={() => clearCompleted.mutate()} onRemove={remove} onToggle={toggle} />
+    <StatusMessage message={isStacked ? "Add one to get started." : "Add one with the form."} title="No tasks yet" />
   );
 
   return (
@@ -83,64 +80,92 @@ export function TasksScreen() {
       )}
 
       <AdaptiveSplit
-        contentClassName="max-w-2xl"
         primary={
-          <>
-            {/* `Stack.Toolbar` renders nothing on web. */}
-            {isStacked && process.env.EXPO_OS === "web" && (
-              <Button onPress={() => router.push("/tasks/new")}>New task</Button>
-            )}
-            {list}
-          </>
+          <TaskList
+            emptyState={emptyState}
+            // `Stack.Toolbar` renders nothing on web.
+            header={
+              isStacked && process.env.EXPO_OS === "web" ? (
+                <Button onPress={() => router.push("/tasks/new")}>New task</Button>
+              ) : undefined
+            }
+            tasks={tasks.data ?? []}
+            onClearCompleted={() => clearCompleted.mutate()}
+            onRemove={remove}
+            onToggle={toggle}
+          />
         }
         secondary={
-          <View className="rounded-3xl bg-surface p-5">
-            <NewTaskForm />
-          </View>
+          <ScreenScrollView contentClassName="max-w-2xl">
+            <Surface>
+              <NewTaskForm />
+            </Surface>
+          </ScreenScrollView>
         }
-        stacked="primary"
         tabletopUpper="secondary"
       />
     </>
   );
 }
 
+type TaskListRow =
+  | { readonly kind: "task"; readonly task: Task }
+  | { readonly kind: "completed"; readonly count: number };
+
 type TaskListProps = {
   tasks: ReadonlyArray<Task>;
+  header: ReactElement | undefined;
+  /** Shown while the list has no rows: loading, failed, or empty. */
+  emptyState: ReactElement;
   onToggle: (task: Task) => void;
   onRemove: (task: Task) => void;
   onClearCompleted: () => void;
 };
 
-/** Open tasks first, then the completed ones under a row that clears them. */
-function TaskList({ tasks, onToggle, onRemove, onClearCompleted }: TaskListProps) {
-  const open = tasks.filter((task) => !task.completed);
+/**
+ * Open tasks first, then the completed ones under a row that clears them. One
+ * keyed list, so a row that changes group moves instead of remounting.
+ */
+function TaskList({ tasks, header, emptyState, onToggle, onRemove, onClearCompleted }: TaskListProps) {
+  const paddingClassName = useScreenPaddingClassName();
   const completed = tasks.filter((task) => task.completed);
+  const rows: TaskListRow[] = tasks
+    .filter((task) => !task.completed)
+    .map((task): TaskListRow => ({ kind: "task", task }))
+    .concat(
+      completed.length > 0 ? [{ kind: "completed", count: completed.length }] : [],
+      completed.map((task) => ({ kind: "task", task })),
+    );
 
   return (
-    // One keyed list, so a row that changes group moves instead of remounting.
-    <View className="gap-2">
-      {[
-        ...open.map((task) => <TaskRow key={task.id} task={task} onRemove={onRemove} onToggle={onToggle} />),
-        completed.length > 0 && (
+    <Animated.FlatList
+      className="flex-1 bg-background"
+      contentContainerClassName={`w-full max-w-2xl grow gap-2 self-center ${paddingClassName}`}
+      contentInsetAdjustmentBehavior="automatic"
+      data={rows}
+      itemLayoutAnimation={LinearTransition}
+      keyExtractor={(row) => (row.kind === "task" ? row.task.id : "completed")}
+      ListEmptyComponent={<View className="pt-16">{emptyState}</View>}
+      ListHeaderComponent={header}
+      renderItem={({ item }) =>
+        item.kind === "task" ? (
+          <TaskRow task={item.task} onRemove={onRemove} onToggle={onToggle} />
+        ) : (
           <Animated.View
-            key="completed"
             className="flex-row items-center justify-between pt-4 pl-4"
             entering={FadeIn}
             exiting={FadeOut}
-            layout={LinearTransition}
           >
             <Typography color="muted" type="body-sm">
-              {completed.length} completed
+              {item.count} completed
             </Typography>
             <Button size="sm" variant="ghost" onPress={onClearCompleted}>
               <Button.Label className="text-accent">Clear</Button.Label>
             </Button>
           </Animated.View>
-        ),
-        ...completed.map((task) => <TaskRow key={task.id} task={task} onRemove={onRemove} onToggle={onToggle} />),
-      ]}
-    </View>
+        )
+      }
+    />
   );
 }
 
@@ -152,12 +177,7 @@ type TaskRowProps = {
 
 function TaskRow({ task, onToggle, onRemove }: TaskRowProps) {
   return (
-    <Animated.View
-      className="overflow-hidden rounded-3xl"
-      entering={FadeIn}
-      exiting={FadeOut}
-      layout={LinearTransition}
-    >
+    <Animated.View className="overflow-hidden rounded-3xl" entering={FadeIn} exiting={FadeOut}>
       <ReanimatedSwipeable
         friction={2}
         overshootRight={false}
@@ -196,21 +216,25 @@ type DeleteActionProps = {
 };
 
 function DeleteAction({ progress, onPress }: DeleteActionProps) {
+  // Hidden until a swipe starts, so the red never shows at a row's rounded edge.
+  const actionStyle = useAnimatedStyle(() => ({ opacity: progress.get() > 0 ? 1 : 0 }));
   const iconStyle = useAnimatedStyle(() => ({
     opacity: Math.min(1, progress.get()),
     transform: [{ scale: 0.6 + Math.min(1, progress.get()) * 0.4 }],
   }));
 
   return (
-    <Pressable
-      accessibilityLabel="Delete"
-      accessibilityRole="button"
-      className="w-24 items-center justify-center bg-danger"
-      onPress={onPress}
-    >
-      <Animated.View style={iconStyle}>
-        <SymbolView name={{ ios: "trash.fill", android: "delete", web: "delete" }} size={22} tintColor="white" />
-      </Animated.View>
-    </Pressable>
+    <Animated.View className="w-24 bg-danger" style={actionStyle}>
+      <Pressable
+        accessibilityLabel="Delete"
+        accessibilityRole="button"
+        className="flex-1 items-center justify-center"
+        onPress={onPress}
+      >
+        <Animated.View style={iconStyle}>
+          <SymbolView name={{ ios: "trash.fill", android: "delete", web: "delete" }} size={22} tintColor="white" />
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
   );
 }

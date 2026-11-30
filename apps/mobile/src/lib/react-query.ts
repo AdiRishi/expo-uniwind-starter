@@ -12,7 +12,9 @@ import * as Network from "expo-network";
 import { useIsFocused } from "expo-router";
 import { AppState } from "react-native";
 
-export const queryClient = new QueryClient();
+// One retry, so a stopped API server surfaces as an error within seconds
+// instead of after three backoff retries.
+export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
 
 // React Query listens for focus and connectivity through browser events, which
 // React Native never fires. Web keeps the browser defaults.
@@ -23,6 +25,8 @@ if (process.env.EXPO_OS !== "web") {
   });
 
   onlineManager.setEventListener((setOnline) => {
+    // The listener reports only changes, so read the state the app starts with.
+    void Network.getNetworkStateAsync().then((state) => setOnline(state.isConnected === true));
     const subscription = Network.addNetworkStateListener((state) => setOnline(state.isConnected === true));
     return () => subscription.remove();
   });

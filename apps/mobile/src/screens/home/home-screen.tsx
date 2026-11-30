@@ -1,11 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { Button } from "heroui-native/button";
+import { Chip } from "heroui-native/chip";
+import { Surface } from "heroui-native/surface";
 import { Typography } from "heroui-native/text";
 import { useState } from "react";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { AdaptiveSplit } from "@/components/adaptive-split";
+import { ScreenScrollView } from "@/components/screen-scroll-view";
 import { useAdaptiveLayout } from "@/lib/hinge";
 import { useTRPCClient } from "@/lib/trpc";
 
@@ -31,8 +34,9 @@ function usePing() {
 
 export function HomeScreen() {
   const ping = usePing();
+  const layout = useAdaptiveLayout();
   // The flat lower half in tabletop posture fits only a shorter column.
-  const isTabletop = useAdaptiveLayout() === "tabletop";
+  const isTabletop = layout === "tabletop";
   const [selectedLayerIndex, setSelectedLayerIndex] = useState<number | null>(null);
 
   const activeLayer = selectedLayerIndex === null ? null : (STACK_LAYERS[selectedLayerIndex] ?? null);
@@ -69,28 +73,21 @@ export function HomeScreen() {
               const isSelected = selectedLayerIndex === index;
 
               return (
-                <Pressable
+                <Chip
                   key={layer.id}
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
-                  className={`rounded-full border px-3.5 py-2 ${
-                    isSelected ? "border-accent bg-accent" : "border-border bg-surface"
-                  }`}
+                  size="lg"
+                  variant={isSelected ? "primary" : "secondary"}
                   onPress={() => selectLayer(index)}
                 >
-                  <Typography
-                    className={isSelected ? "text-accent-foreground" : "text-foreground"}
-                    type="body-sm"
-                    weight="medium"
-                  >
-                    {layer.label}
-                  </Typography>
-                </Pressable>
+                  <Chip.Label>{layer.label}</Chip.Label>
+                </Chip>
               );
             })}
         </View>
 
-        <View className="rounded-2xl border border-border bg-surface p-4">
+        <Surface>
           {activeLayer ? (
             <View className="gap-1.5">
               <Typography type="body-sm">{activeLayer.summary}</Typography>
@@ -104,7 +101,7 @@ export function HomeScreen() {
               <Typography type="code">src/screens/home/home-screen.tsx</Typography> to make this screen yours.
             </Typography>
           )}
-        </View>
+        </Surface>
       </View>
 
       <View className="flex-row flex-wrap items-center gap-x-4 gap-y-2">
@@ -116,15 +113,24 @@ export function HomeScreen() {
     </View>
   );
 
+  if (layout === "stacked") {
+    return (
+      <ScreenScrollView contentClassName="max-w-lg justify-center">
+        {stage}
+        {details}
+      </ScreenScrollView>
+    );
+  }
+
   return (
-    // Android draws this screen under the status bar because Home has no Stack header.
-    <View className="flex-1 bg-background android:pt-safe">
-      <AdaptiveSplit
-        contentClassName={isTabletop ? "max-w-lg" : "max-w-lg justify-center"}
-        primary={stage}
-        secondary={details}
-      />
-    </View>
+    <AdaptiveSplit
+      primary={<ScreenScrollView contentClassName="max-w-lg justify-center">{stage}</ScreenScrollView>}
+      secondary={
+        <ScreenScrollView contentClassName={isTabletop ? "max-w-lg" : "max-w-lg justify-center"}>
+          {details}
+        </ScreenScrollView>
+      }
+    />
   );
 }
 
