@@ -11,7 +11,7 @@
 
 <img src="docs/media/hero.webp" width="820" alt="The starter running on an iPhone Duo simulator. The closed phone unfolds to half open and the layout changes from one column to two. The view turns to show the device from both sides, then the device opens flat. A request lights each layer of the stack on its way to the server and back. The device then folds into a laptop pose, and the Tasks example opens with its form on the upright half.">
 
-[What it is](#-what-it-is) · [Agent ready](#-agent-ready) · [Quick start](#-quick-start) · [What's inside](#-whats-inside)
+[What it is](#-what-it-is) · [Quick start](#-quick-start) · [Agent ready](#-agent-ready) · [What's inside](#-whats-inside)
 
 </div>
 
@@ -33,14 +33,6 @@ A starter for building a mobile app with a real backend. It's an [Expo](https://
 - **[Turborepo](https://turborepo.com)**, **[pnpm](https://pnpm.io)**, and **[Oxlint and Oxfmt](https://oxc.rs)** for cached builds, linting, and formatting.
 
 **Why start here?** It's a mature starting point. These tools take real time to set up well together. Here that work is already done, in a structure that holds up as the app grows, so you can get straight to building.
-
-## 🤖 Agent ready
-
-<img src="docs/media/t3-code.webp" alt="T3 Code with an agent thread on the left and the iPhone Duo simulator in a 3D view on the right. The agent reports that it sent a request, checked the layout in the laptop stand view, and tapped the Effect layer.">
-
-The repo is set up so coding agents can work in it well. Short `AGENTS.md` files hold what the code can't show. Skills for Uniwind and HeroUI Native ship in the repo, and so does the Effect v4 source, because v4 is newer than most models' training data. Lint errors explain the package boundaries. `pnpm bootstrap` readies a fresh worktree in one command.
-
-Open it in [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex), or [T3 Code](https://t3.codes) and ask for a feature.
 
 ## ⚡ Quick start
 
@@ -68,6 +60,14 @@ Press **Send a request** on the Home screen. When a round trip time comes back, 
 
 > [!TIP]
 > **And that's it 🎉🎉 Now go build your own thing.**
+
+## 🤖 Agent ready
+
+<img src="docs/media/t3-code.webp" alt="T3 Code with an agent thread on the left and the iPhone Duo simulator in a 3D view on the right. The agent reports that it sent a request, checked the layout in the laptop stand view, and tapped the Effect layer.">
+
+The repo is set up so coding agents can work in it well. Short `AGENTS.md` files hold what the code can't show. Skills for Uniwind and HeroUI Native ship in the repo, and so does the Effect v4 source, because v4 is newer than most models' training data. Lint errors explain the package boundaries. `pnpm bootstrap` readies a fresh worktree in one command.
+
+Open it in [Claude Code](https://claude.com/product/claude-code), [Codex](https://openai.com/codex), or [T3 Code](https://t3.codes) and ask for a feature.
 
 ## 📦 What's inside
 
