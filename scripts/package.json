@@ -1,14 +1,22 @@
 {
-  "name": "@repo/scripts",
+  "name": "scripts",
   "private": true,
   "type": "module",
-  "scripts": {
-    "lint": "oxlint",
-    "typecheck": "tsc"
-  },
-  "devDependencies": {
-    "@repo/typescript-config": "workspace:*",
-    "@types/node": "catalog:",
-    "typescript": "catalog:"
+  "version": "0.0.0",
+  "dependencies": {
+    "effect": "workspace:*",
+    "@effect/platform-bun": "workspace:*",
+    "@effect/platform-node": "workspace:*",
+    "@effect/sql-clickhouse": "workspace:*",
+    "@effect/sql-d1": "workspace:*",
+    "@effect/sql-libsql": "workspace:*",
+    "@effect/sql-mysql2": "workspace:*",
+    "@effect/sql-mssql": "workspace:*",
+    "@effect/sql-pg": "workspace:*",
+    "@effect/sql-sqlite-bun": "workspace:*",
+    "@effect/sql-sqlite-do": "workspace:*",
+    "@effect/sql-sqlite-node": "workspace:*",
+    "@effect/sql-sqlite-react-native": "workspace:*",
+    "@effect/sql-sqlite-wasm": "workspace:*"
   }
 }

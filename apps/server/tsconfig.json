@@ -1,8 +1,0 @@
-{
-  "extends": "@repo/typescript-config/base.json",
-  "compilerOptions": {
-    "types": ["./worker-configuration.d.ts", "@cloudflare/vitest-plugin/types"]
-  },
-  "include": ["**/*.ts"],
-  "exclude": ["node_modules", ".output", ".wrangler"]
-}

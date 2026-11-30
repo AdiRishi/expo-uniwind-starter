@@ -1,252 +1,43 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  // `plugins` replaces oxlint's default set, so the defaults (eslint,
-  // typescript, unicorn, oxc) are listed again before the opt-in ones.
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise", "react"],
-  "jsPlugins": [
-    {
-      "name": "anti-slop-effect",
-      "specifier": "./tooling/oxlint/anti-slop/effect/index.ts"
-    }
-  ],
-  "categories": {
-    "correctness": "error"
-  },
-  "options": {
-    // `pnpm typecheck` stays the authoritative type check. This gives the
-    // type-aware rules their type information.
-    "typeAware": true
-  },
-  "env": {
-    "builtin": true
-  },
-  "settings": {
-    "react": {
-      "version": "19.3.0"
-    }
-  },
-  "rules": {
-    "react/react-in-jsx-scope": "off",
-    "typescript/no-deprecated": "error",
-    "typescript/no-explicit-any": "error",
-    "typescript/no-floating-promises": "error",
-    "typescript/no-misused-promises": "error",
-    // `Effect.catch(effect, handler)` is a member call named `catch` with two
-    // arguments, which this rule reads as a misuse of `Promise.catch`.
-    "promise/valid-params": "off"
-  },
-  // Paths in `files` are relative to this file, so the overrides apply
-  // whether oxlint runs from the root or from a package directory. The
-  // package overrides enforce the dependency direction between packages.
-  "overrides": [
-    {
-      "files": ["packages/**/*.test.ts", "apps/server/**/*.test.ts"],
-      "plugins": ["vitest"],
-      "env": {
-        "vitest": true
-      },
-      "rules": {
-        // `@effect/vitest` supplies `it.effect` and friends, which the rule
-        // does not know are test blocks.
-        "vitest/no-standalone-expect": [
-          "error",
-          {
-            "additionalTestBlockFunctions": [
-              "it.effect",
-              "it.effect.each",
-              "it.effect.prop",
-              "it.live",
-              "it.live.each",
-              "it.prop"
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["scripts/**"],
-      "env": {
-        "node": true
-      }
-    },
-    {
-      "files": ["packages/contracts/**"],
-      "rules": {
-        "import/no-nodejs-modules": "error",
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^(@repo/|@trpc/|effect(/|$)|cloudflare:|nitro(/|$)|react(-native)?(/|$)|expo)",
-                "message": "@repo/contracts holds Zod schemas and types shared by the app and the server, and depends on Zod only."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      "files": ["packages/api/**"],
-      "rules": {
-        "import/no-nodejs-modules": "error",
-        "no-restricted-globals": [
-          "error",
-          { "name": "process", "message": "@repo/api runs on any host. Pass configuration in through a layer." },
-          { "name": "Buffer", "message": "@repo/api runs on any host. Use Uint8Array." },
-          { "name": "__dirname", "message": "@repo/api runs on any host." },
-          { "name": "__filename", "message": "@repo/api runs on any host." },
-          { "name": "require", "message": "@repo/api runs on any host." }
-        ],
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^(@repo/(server|mobile)|cloudflare:|@cloudflare/|@effect/sql-|nitro(/|$)|h3(/|$)|wrangler(/|$)|react(-native)?(/|$)|expo)",
-                "message": "@repo/api depends on @repo/contracts, @trpc/server, and effect only. Platform code belongs in the host that provides the layer."
-              }
-            ]
-          }
-        ],
-        "typescript/no-restricted-types": [
-          "error",
-          {
-            "types": {
-              "Env": "@repo/api has no Worker bindings. Declare what a service needs and let the host's layer supply it."
-            }
-          }
-        ],
-        "anti-slop-effect/no-manual-effect-error-tag": "error",
-        "anti-slop-effect/no-manual-tag-comparison": "error",
-        "anti-slop-effect/no-manual-tagged-construction": "error",
-        "anti-slop-effect/no-service-constructor-imports": "error",
-        "anti-slop-effect/prefer-effect-match": "error"
-      }
-    },
-    {
-      "files": ["apps/server/**"],
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^(@repo/mobile|react(-native)?(/|$)|expo)",
-                "message": "@repo/server hosts @repo/api and must not depend on app code."
-              }
-            ]
-          }
-        ],
-        "anti-slop-effect/no-manual-effect-error-tag": "error",
-        "anti-slop-effect/no-manual-tag-comparison": "error",
-        "anti-slop-effect/no-manual-tagged-construction": "error",
-        "anti-slop-effect/no-service-constructor-imports": "error",
-        "anti-slop-effect/prefer-effect-match": "error"
-      }
-    },
-    {
-      "files": ["apps/mobile/**"],
-      // Oxlint JS plugin support is alpha. If an upgrade breaks `eslint-plugin-expo`,
-      // fall back to ESLint with `eslint-config-expo` for `apps/mobile` only.
-      "jsPlugins": [{ "name": "expo", "specifier": "eslint-plugin-expo" }],
-      "rules": {
-        "expo/no-dynamic-env-var": "error",
-        "expo/no-env-var-destructuring": "error",
-        "expo/use-dom-exports": "error",
-        // React Hooks and React Compiler rules, as eslint-plugin-react-hooks
-        // enables them in its recommended config.
-        "react/rules-of-hooks": "error",
-        "react/exhaustive-deps": "warn",
-        "react/static-components": "error",
-        "react/use-memo": "error",
-        "react/void-use-memo": "error",
-        "react/preserve-manual-memoization": "error",
-        "react/incompatible-library": "warn",
-        "react/immutability": "error",
-        "react/globals": "error",
-        "react/refs": "error",
-        "react/set-state-in-effect": "error",
-        "react/error-boundaries": "error",
-        "react/purity": "error",
-        "react/set-state-in-render": "error",
-        "react/unsupported-syntax": "warn",
-        "no-restricted-imports": [
-          "error",
-          {
-            "paths": [
-              {
-                "name": "@repo/api",
-                "allowTypeImports": true,
-                "message": "The app imports only types from @repo/api, such as `import type { AppRouter }`. Runtime calls go through the tRPC client."
-              }
-            ],
-            "patterns": [
-              {
-                "regex": "^@repo/api/",
-                "message": "@repo/api subpaths are for tests only."
-              },
-              {
-                "regex": "^@repo/server(/|$)",
-                "message": "The app talks to @repo/server over HTTP only."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      // App unit and integration tests run under Jest and may run the real router in-process.
-      "files": [
-        "apps/mobile/test/unit/**",
-        "apps/mobile/test/integration/**",
-        "apps/mobile/test/helpers/**",
-        "apps/mobile/jest.*"
-      ],
-      "plugins": ["jest"],
-      "env": {
-        "jest": true
-      },
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^@repo/server(/|$)",
-                "message": "The app talks to @repo/server over HTTP only."
-              }
-            ]
-          }
-        ]
-      }
-    },
-    {
-      // App E2E tests and config run under Node + e2e and serve @repo/api in-memory.
-      "files": ["apps/mobile/test/e2e/**", "apps/mobile/e2e.config.ts"],
-      "env": {
-        "node": true
-      },
-      "rules": {
-        "no-restricted-imports": [
-          "error",
-          {
-            "patterns": [
-              {
-                "regex": "^@repo/server(/|$)",
-                "message": "The app talks to @repo/server over HTTP only."
-              }
-            ]
-          }
-        ]
-      }
-    }
-  ],
+  "$schema": "https://raw.githubusercontent.com/oxc-project/oxc/main/npm/oxlint/configuration_schema.json",
+  "extends": ["./packages/tools/oxc/oxlintrc.json"],
   "ignorePatterns": [
-    ".agents/**",
-    ".claude/**",
-    ".repos/**",
-    "tooling/oxlint/anti-slop/**",
-    "**/worker-configuration.d.ts"
-  ]
+    "LLMS.md",
+    "**/dist",
+    "**/build",
+    "**/docs",
+    "**/*.tsbuildinfo",
+    "**/CHANGELOG.md",
+    "packages/effect/typeperf/**/*",
+    "packages/effect/src/StandardSchema.ts",
+    "packages/tools/graphql-generator/test/generated/**/*.graphql.ts",
+    "packages/effect/src/protobuf/ProtobufDescriptorProto.ts",
+    "!scratchpad/**/*",
+    "**/.*",
+    "!.agents",
+    "!.agents/**/*",
+    "!.changeset",
+    "!.changeset/**/*",
+    "!.envrc",
+    "!.github",
+    "!.github/**/*",
+    "!.gitignore",
+    "!.oxlintrc.json",
+    "!.vscode",
+    "!.vscode/**/*"
+  ],
+  "jsPlugins": ["@effect/oxc/oxlint"],
+  "overrides": [{
+    "files": ["**/{test,typetest,examples,ai-docs,benchmark,bundle,scripts,scratchpad}/**"],
+    "rules": {
+      "effect/no-bigint-literals": "off",
+      "eslint/no-console": "off",
+      "effect/no-import-from-barrel-package": "off"
+    }
+  }, {
+    "files": ["packages/ai/*/src/Generated.ts"],
+    "rules": {
+      "eslint/no-control-regex": "off"
+    }
+  }]
 }

@@ -1,113 +1,104 @@
-# Expo Uniwind Starter
+<!-- Use a static Shields badge because pkg.pr.new's dynamic badge times out while counting this repository's releases. -->
 
-A mobile app starter with an Expo app styled with Uniwind and HeroUI Native, and a tRPC and Effect API hosted on Cloudflare Workers.
+[![pkg.pr.new](https://img.shields.io/badge/pkg.pr.new-Effect--TS%2Feffect-black)](https://pkg.pr.new/~/Effect-TS/effect)
+
+# Effect
+
+Effect is a library for building robust, maintainable, type-safe, and production grade applications in TypeScript. It helps you handle the hard problems at scale: typed errors, dependency injection, structured concurrency, scheduling, tracing, and unified schema validation.
+
+> **Effect 4.x is a long-term support (LTS) release.** If you are upgrading from Effect 3.x, follow the [migration guide](MIGRATION.md).
+
+## Installation
+
+```sh
+npm install effect
+```
+
+## Requirements
+
+- **TypeScript 5.9 or newer.** TypeScript 7 is recommended for the best performance and compatibility with [Effect's TypeScript tooling](https://github.com/Effect-TS/tsgo#installation).
+- **Node.js 22.19 or newer** is the general minimum for running Effect on Node.js.
+- **Strict type-checking:** the `strict` flag must be enabled in your `tsconfig.json`.
+
+## Links
+
+- [Website](https://effect.website): documentation, guides, and news
+- [Discord](https://discord.gg/effect-ts): ask questions, share what you're building, and talk to the core team
+- [Community](https://effect.website/community-hub): meetups and events, or bring Effect to your own
+- [Issues](https://github.com/Effect-TS/effect/issues): bug reports and feature requests
+- [Jobs](https://effect.website/effect-jobs): companies hiring Effect developers
+- Follow us on [X](https://x.com/EffectTS_), [Bluesky](https://bsky.app/profile/effect-ts.bsky.social), and [LinkedIn](https://www.linkedin.com/company/effect-ts)
+
+## Let's talk
+
+Whether your team is considering Effect, rolling it out, or already running it in production, we'd love to hear from you: what you're building, what works, and what you need from Effect next.
+
+- **Talk to the maintainers.** Introduce your team on [Discord](https://discord.gg/effect-ts) or email [contact@effectful.co](mailto:contact@effectful.co). We're happy to connect privately on Slack or Discord for feedback and help with adoption.
+- **Production support.** We're exploring how to better support teams running Effect in production. If your organization has specific support needs, let's discuss them.
+- **Adoption help.** Our [adoption partners](https://effect.website/adoption-partners) offer implementation, consulting, team extension, training, and commercial support.
+
+Feedback from teams using and evaluating Effect directly shapes what we stabilize and build next.
+
+## Long-term support
+
+Teams depend on Effect for systems they expect to run for years. Effect 4.x is a long-term support (LTS) release with the following guarantees:
+
+- At least three years of support, including bug and security fixes.
+- Bug fixes for one year after the next major version is released.
+- Security fixes for two years after the next major version is released.
+
+Stable APIs reserve breaking changes for major releases. APIs marked unstable may change in minor releases, and experimental APIs may change in patch releases.
+
+## Effect v3
+
+The Effect v3 source code is available on the [`v3`](https://github.com/Effect-TS/effect/tree/v3) branch, which is also where issues and pull requests meant for Effect v3 should be targeted. To upgrade, see the [migration guide](MIGRATION.md).
 
 ## Packages
 
-- `apps/mobile`: Expo Router app with native tabs, Uniwind (Tailwind CSS 4), HeroUI Native, TanStack Query, TanStack Form, and a tRPC client.
-- `apps/server`: Nitro server that deploys to Cloudflare Workers. Data stays in memory by default, so local runs need no Cloudflare account.
-- `packages/api`: host-free tRPC router backed by Effect v4 services.
-- `packages/contracts`: Zod schemas shared by forms in the app and procedure inputs in the API.
+This monorepo contains the core `effect` package alongside integration packages that extend it. All packages listed below are released together with synchronized versions.
 
-## Prerequisites
+| Package                                                               | Description                                              | API Reference                                                      |
+| --------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------------ |
+| [`effect`](packages/effect)                                           | The core package                                         | [docs](https://effect.website/docs/v4/api/effect)                  |
+| [`@effect/platform-browser`](packages/platform/browser)               | Platform services for the browser                        | [docs](https://effect.website/docs/v4/api/platform-browser)        |
+| [`@effect/platform-bun`](packages/platform/bun)                       | Platform services for [Bun](https://bun.sh)              | [docs](https://effect.website/docs/v4/api/platform-bun)            |
+| [`@effect/platform-deno`](packages/platform/deno)                     | Platform services for [Deno](https://deno.com)           | [docs](https://effect.website/docs/v4/api/platform-deno)           |
+| [`@effect/platform-node`](packages/platform/node)                     | Platform services for [Node.js](https://nodejs.org)      | [docs](https://effect.website/docs/v4/api/platform-node)           |
+| [`@effect/platform-node-shared`](packages/platform/node-shared)       | Shared services for Node.js-compatible runtimes          | [docs](https://effect.website/docs/v4/api/platform-node-shared)    |
+| [`@effect/sql-clickhouse`](packages/sql/clickhouse)                   | SQL client for [ClickHouse](https://clickhouse.com)      | [docs](https://effect.website/docs/v4/api/sql-clickhouse)          |
+| [`@effect/sql-d1`](packages/sql/d1)                                   | SQL client for Cloudflare D1                             | [docs](https://effect.website/docs/v4/api/sql-d1)                  |
+| [`@effect/sql-libsql`](packages/sql/libsql)                           | SQL client for libSQL                                    | [docs](https://effect.website/docs/v4/api/sql-libsql)              |
+| [`@effect/sql-mssql`](packages/sql/mssql)                             | SQL client for Microsoft SQL Server                      | [docs](https://effect.website/docs/v4/api/sql-mssql)               |
+| [`@effect/sql-mysql2`](packages/sql/mysql2)                           | SQL client for MySQL                                     | [docs](https://effect.website/docs/v4/api/sql-mysql2)              |
+| [`@effect/sql-pg`](packages/sql/pg)                                   | SQL client for PostgreSQL                                | [docs](https://effect.website/docs/v4/api/sql-pg)                  |
+| [`@effect/sql-pglite`](packages/sql/pglite)                           | SQL client for [PGlite](https://pglite.dev)              | [docs](https://effect.website/docs/v4/api/sql-pglite)              |
+| [`@effect/sql-sqlite-bun`](packages/sql/sqlite-bun)                   | SQL client for SQLite via `bun:sqlite`                   | [docs](https://effect.website/docs/v4/api/sql-sqlite-bun)          |
+| [`@effect/sql-sqlite-do`](packages/sql/sqlite-do)                     | SQL client for Cloudflare Durable Objects SQLite         | [docs](https://effect.website/docs/v4/api/sql-sqlite-do)           |
+| [`@effect/sql-sqlite-node`](packages/sql/sqlite-node)                 | SQL client for SQLite via `node:sqlite`                  | [docs](https://effect.website/docs/v4/api/sql-sqlite-node)         |
+| [`@effect/sql-sqlite-react-native`](packages/sql/sqlite-react-native) | SQL client for SQLite in React Native                    | [docs](https://effect.website/docs/v4/api/sql-sqlite-react-native) |
+| [`@effect/sql-sqlite-wasm`](packages/sql/sqlite-wasm)                 | SQL client for SQLite compiled to WebAssembly            | [docs](https://effect.website/docs/v4/api/sql-sqlite-wasm)         |
+| [`@effect/ai-amazon-bedrock`](packages/ai/amazon-bedrock)             | Amazon Bedrock provider for the Effect AI modules        | [docs](https://effect.website/docs/v4/api/ai-amazon-bedrock)       |
+| [`@effect/ai-anthropic`](packages/ai/anthropic)                       | Anthropic provider for the Effect AI modules             | [docs](https://effect.website/docs/v4/api/ai-anthropic)            |
+| [`@effect/ai-openai`](packages/ai/openai)                             | OpenAI provider for the Effect AI modules                | [docs](https://effect.website/docs/v4/api/ai-openai)               |
+| [`@effect/ai-cloudflare`](packages/ai/cloudflare)                     | Cloudflare decision provider for the Effect AI modules   | [docs](https://effect.website/docs/v4/api/ai-cloudflare)           |
+| [`@effect/ai-typesafe`](packages/ai/typesafe)                         | TypeSafe decision provider for the Effect AI modules     | [docs](https://effect.website/docs/v4/api/ai-typesafe)             |
+| [`@effect/ai-openai-compat`](packages/ai/openai-compat)               | OpenAI-compatible API provider for the Effect AI modules | [docs](https://effect.website/docs/v4/api/ai-openai-compat)        |
+| [`@effect/ai-openrouter`](packages/ai/openrouter)                     | OpenRouter provider for the Effect AI modules            | [docs](https://effect.website/docs/v4/api/ai-openrouter)           |
+| [`@effect/chat-slack`](packages/chat/slack)                           | Slack adapter for `effect/chat`                          | [docs](https://effect.website/docs/v4/api/chat-slack)              |
+| [`@effect/chat-whatsapp`](packages/chat/whatsapp)                     | WhatsApp Cloud API adapter for `effect/chat`             | [docs](https://effect.website/docs/v4/api/chat-whatsapp)           |
+| [`@effect/chat-discord`](packages/chat/discord)                       | Discord adapter for `effect/chat`                        | [docs](https://effect.website/docs/v4/api/chat-discord)            |
+| [`@effect/chat-telegram`](packages/chat/telegram)                     | Telegram Bot API adapter for `effect/chat`               | [docs](https://effect.website/docs/v4/api/chat-telegram)           |
+| [`@effect/chat-teams`](packages/chat/teams)                           | Microsoft Teams adapter for `effect/chat`                | [docs](https://effect.website/docs/v4/api/chat-teams)              |
+| [`@effect/atom-react`](packages/atom/react)                           | React bindings for Effect Atom                           | [docs](https://effect.website/docs/v4/api/atom-react)              |
+| [`@effect/atom-solid`](packages/atom/solid)                           | SolidJS bindings for Effect Atom                         | [docs](https://effect.website/docs/v4/api/atom-solid)              |
+| [`@effect/atom-vue`](packages/atom/vue)                               | Vue bindings for Effect Atom                             | [docs](https://effect.website/docs/v4/api/atom-vue)                |
+| [`@effect/opentelemetry`](packages/opentelemetry)                     | [OpenTelemetry](https://opentelemetry.io) integration    | [docs](https://effect.website/docs/v4/api/opentelemetry)           |
+| [`@effect/vitest`](packages/vitest)                                   | Helpers for testing with [Vitest](https://vitest.dev)    | [docs](https://effect.website/docs/v4/api/vitest)                  |
+| [`@effect/docgen`](packages/tools/docgen)                             | Documentation generator for Effect projects              | [docs](https://effect.website/docs/v4/api/docgen)                  |
+| [`@effect/doctest`](packages/tools/doctest)                           | Runs JSDoc examples as Vitest tests                      | [docs](https://effect.website/docs/v4/api/doctest)                 |
+| [`@effect/openapi-generator`](packages/tools/openapi-generator)       | Generate Effect code from OpenAPI specifications         | [docs](https://effect.website/docs/v4/api/openapi-generator)       |
+| [`@effect/graphql-generator`](packages/tools/graphql-generator)       | Generate Effect code from GraphQL documents              | [docs](https://effect.website/docs/v4/api/graphql-generator)       |
 
-- Node.js matching `.node-version` and pnpm matching `packageManager` in `package.json`.
-- For iOS: macOS with Xcode. Use Xcode 27.1 or later to build for iPhone Duo.
-- For Android: Android Studio with an emulator or device.
+## License
 
-## Start a new project
-
-1. Copy the starter without git history:
-
-   ```sh
-   npx degit AdiRishi/expo-uniwind-starter my-app
-   cd my-app
-   git init
-   ```
-
-2. Rename the project using a kebab-case name:
-
-   ```sh
-   pnpm rename my-app
-   ```
-
-   This updates the package name, app identity, bundle identifiers, Worker name, Turbo remote cache `teamId`, and this title.
-
-3. If you want a different reverse-domain prefix, change `BUNDLE_ID` in `apps/mobile/app.config.ts` before your first store build.
-4. Replace the icons and splash image in `apps/mobile/assets/`.
-5. Run `pnpm install`, then `pnpm check` and `pnpm test`.
-
-## Run locally
-
-1. Install dependencies:
-
-   ```sh
-   pnpm install
-   ```
-
-2. Build and install the development client and start Metro:
-
-   ```sh
-   pnpm ios       # or: pnpm android
-   ```
-
-3. In another terminal, start the API server:
-
-   ```sh
-   pnpm dev:server
-   ```
-
-   The API listens on `http://localhost:3000`.
-
-Rebuild with `pnpm ios` or `pnpm android` (`expo run:ios` / `expo run:android`) whenever you add a native library or change `apps/mobile/app.config.ts`, or run `pnpm prebuild` for a clean native regenerate. Once the dev client is installed, start the API server in one terminal with `pnpm dev:server` and start Metro in another with `pnpm dev` (or use `pnpm ios` / `pnpm android` directly). Because these scripts invoke the Expo CLI directly, you can pass flags straight through (such as `pnpm ios --device "iPhone Duo"` or `pnpm dev --clear`).
-
-On an Android emulator, `localhost` points to the emulator itself. Run `adb reverse tcp:3000 tcp:3000`, or copy `apps/mobile/.env.example` to `apps/mobile/.env` and set `EXPO_PUBLIC_API_URL=http://10.0.2.2:3000`.
-
-In a new git worktree, run `pnpm bootstrap` to copy gitignored env files from `.worktreeinclude`, install dependencies, and generate types. If you run a second checkout at the same time, pass free ports because `nitro dev` does not report port 3000 collisions:
-
-```sh
-PORT=3001 pnpm dev:server
-RCT_METRO_PORT=8082 EXPO_PUBLIC_API_URL=http://localhost:3001 pnpm dev
-```
-
-## Commands
-
-Run these from the repo root:
-
-| Command                                      | What it does                                                                |
-| -------------------------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                                   | Starts Expo Metro (`expo start`).                                           |
-| `pnpm dev:server`                            | Starts the API server (`nitro dev`).                                        |
-| `pnpm ios`, `pnpm android`                   | Builds, installs, and launches the native dev client (`expo run:*`).        |
-| `pnpm prebuild`                              | Regenerates native `ios/` and `android/` folders (`expo prebuild --clean`). |
-| `pnpm check`                                 | Runs lint, typecheck, and formatting checks.                                |
-| `pnpm lint`, `pnpm typecheck`, `pnpm format` | Runs lint, typecheck, or formatter on its own.                              |
-| `pnpm fix`                                   | Regenerates types, applies lint fixes, and formats files.                   |
-| `pnpm test`                                  | Runs unit and integration tests (builds the Worker first).                  |
-| `pnpm test:e2e:ios`, `pnpm test:e2e:android` | Runs deterministic mobile E2E tests on one platform.                        |
-| `pnpm build`                                 | Builds the server Worker.                                                   |
-| `pnpm deploy:server`                         | Builds and deploys the server to Cloudflare.                                |
-
-Turbo caches `check`, `test`, and `build`. Target one package with `--filter`, such as `pnpm test --filter=@repo/mobile`.
-
-## Remove the Tasks example
-
-Tasks is an end-to-end example feature across all four packages. The repo passes `pnpm check`, `pnpm test`, and `pnpm build` with no feature.
-
-1. Delete the `tasks` files and folders in `packages/contracts`, `packages/api`, and `apps/mobile` (including their tests).
-2. Run `pnpm check` and remove the remaining imports and mounts in `packages/contracts/src/index.ts`, `packages/api/src/`, and `apps/mobile/src/app/(tabs)/_layout.tsx`. Leave `export {};` in `packages/contracts/src/index.ts` and `Layer.empty` for `layerMemory` and `layerDevMemory` in `packages/api/src/services.ts` until you add your first feature.
-3. Run `pnpm fix`, `pnpm check`, `pnpm test`, and `pnpm build`.
-
-Tasks is the only user of `@tanstack/react-form`, `@expo/ui`, `@expo/material-symbols`, `pressHeaderButton` in `apps/mobile/test/helpers/render-app.tsx`, and the `ReanimatedSwipeable` mock in `apps/mobile/jest.setup.ts`. Remove them if your app does not need forms, header buttons, or swipeable rows. `AdaptiveSplit`, `src/lib/hinge.ts`, `expo-hinge`, the theme tokens in `src/global.css`, and the `system.ping` procedure that Home calls stay behind for your own screens. Replace the placeholder Home screen in `apps/mobile/src/screens/home/` when you build your own.
-
-## Deploy
-
-- **Database:** `apps/server/routes/api/trpc/[...path].ts` uses `layerDevMemory` by default. Before deploying, replace it with an Effect layer backed by your database that provides every service in `ApiServices`. Add Cloudflare bindings to `apps/server/wrangler.jsonc` and run `pnpm typegen`.
-- **Server:** Authenticate with `pnpm --filter @repo/server exec wrangler login` (or set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`), then run `pnpm deploy:server`.
-- **Mobile (EAS):** From `apps/mobile`, run `eas-cli` `login`, `init`, and `build` against the `development`, `preview`, or `production` profiles in `eas.json`. Because `app.config.ts` is dynamic, add `extra.eas.projectId` manually if `eas init` prints one, and set `EXPO_PUBLIC_API_URL` in EAS to your deployed Worker URL before preview or production builds.
-
-## Coding agents and architecture
-
-- Project instructions live in `AGENTS.md` and `apps/mobile/AGENTS.md`. For Expo's official agent plugin, skills, and MCP server setup, see [Expo AI agents](https://docs.expo.dev/agents.md).
-- The `uniwind` and `heroui-native` skills are vendored in `.agents/skills/`, linked from `.claude/skills/`, and pinned in `skills-lock.json`.
-- Architecture trade-offs live in [docs/adr/](docs/adr/README.md).
+MIT

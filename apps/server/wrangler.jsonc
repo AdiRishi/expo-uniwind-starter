@@ -1,8 +1,0 @@
-{
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "expo-uniwind-starter-server",
-  // Nitro writes `main`, `assets`, and the bundling rules into the generated
-  // `.output/server/wrangler.json`, which `wrangler deploy` reads. Add bindings
-  // such as a D1 database here.
-  "compatibility_date": "2026-11-01"
-}

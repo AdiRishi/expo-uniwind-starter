@@ -1,78 +1,46 @@
 packages:
-  - apps/*
-  - packages/*
+  - ai-docs
+  - scratchpad
   - scripts
+  - packages/*
+  - packages/ai/*
+  - packages/atom/*
+  - packages/chat/*
+  - packages/platform/*
+  - packages/sql/*
+  - packages/tools/*
+  - examples/*
 
-# `pnpm add` records new dependencies in the catalog and rejects versions
-# outside an existing entry.
-catalogMode: strict
+verifyDepsBeforeRun: error
+enableGlobalVirtualStore: false
+# pnpm 11 aborts a tarball download that has not finished within fetchTimeout (default 60s),
+# however fast it is still progressing. @op-engineering/op-sqlite is a 115 MB tarball and times
+# out when registry throughput drops below ~1.9 MB/s; 180s covers sustained rates down to ~0.64 MB/s.
+fetchTimeout: 180000
 
-catalog:
-  "@cloudflare/vitest-plugin": 1.8.2
-  "@e2e-dev/mobile": 0.12.8
-  "@expo/material-symbols": 0.1.1
-  "@expo/ui": ~58.0.28
-  "@oxlint/plugins": 1.93.0
-  "@tanstack/react-form": 1.33.5
-  "@tanstack/react-query": 5.107.1
-  "@testing-library/react-native": 14.1.0
-  "@trpc/client": 11.28.3
-  "@trpc/server": 11.28.3
-  "@trpc/tanstack-react-query": 11.28.3
-  "@types/jest": 30.0.0
-  "@types/node": 26.6.6
-  "@types/react": ~19.3.0
-  dotenv-cli: 11.1.0
-  e2e: 0.24.0
-  effect: 4.1.4
-  eslint-plugin-expo: 1.2.1
-  expo: ~58.0.25
-  expo-constants: ~58.0.16
-  expo-dev-client: ~58.0.20
-  expo-font: ~58.0.12
-  expo-haptics: ~58.0.8
-  expo-hinge: ~58.0.2
-  expo-linking: ~58.0.17
-  expo-network: ~58.0.5
-  expo-router: ~58.0.31
-  expo-splash-screen: ~58.0.14
-  expo-status-bar: ~58.0.5
-  expo-symbols: ~58.0.5
-  expo-system-ui: ~58.0.7
-  heroui-native: 1.0.11
-  jest: 30.5.2
-  jest-expo: ~58.0.14
-  miniflare: 4.20260730.0
-  nitro: 3.0.261103-rc
-  oxfmt: 0.78.0
-  oxlint: 1.93.0
-  oxlint-tsgolint: 7.0.2007
-  react: 19.3.0
-  react-dom: 19.3.0
-  react-native: 0.88.1
-  react-native-gesture-handler: ~3.3.0
-  react-native-reanimated: 4.7.1
-  react-native-safe-area-context: ~5.11.1
-  react-native-screens: ~4.30.1
-  react-native-svg: 15.16.0
-  react-native-web: ~0.21.4
-  react-native-worklets: 0.13.0
-  rolldown: 1.3.2
-  tailwind-merge: 3.7.0
-  tailwind-variants: 3.3.1
-  tailwindcss: 4.3.5
-  test-renderer: 1.3.1
-  turbo: 2.11.11
-  typescript: ~6.0.3
-  uniwind: 1.13.2
-  vitest: 5.1.0
-  wrangler: 4.162.0
-  zod: 4.6.7
-
-# jest-haste-map's optional file watcher ships prebuilt binaries.
 allowBuilds:
-  "@parcel/watcher": false
-  esbuild: true
-  workerd: true
+  core-js: false
+  cpu-features: false
+  dprint: false
+  esbuild: false
+  protobufjs: false
+  sharp: false
+  ssh2: false
+  tree-sitter: false
+  tree-sitter-javascript: false
+  tree-sitter-typescript: false
+  workerd: false
 
-minimumReleaseAgeStrict: true
+patchedDependencies:
+  '@changesets/cli@3.0.3': patches/@changesets__cli@3.0.3.patch
+  '@changesets/get-github-info@1.0.1': patches/@changesets__get-github-info@1.0.1.patch
+
+overrides:
+  # jsdom 30.1.0 and 31.0.1 fail under Bun when Vitest installs its window error handler.
+  # Remove after a later jsdom release passes the Atom React and Solid suites under Bun.
+  # Upstream changes: https://github.com/jsdom/jsdom/compare/v30.0.1...v30.1.0
+  jsdom: ~30.0.1
+  # alchemy's dependency tree pulls @types/ssh2, whose @types/node@18 would
+  # otherwise join the shared tests compilation and clash with the workspace
+  # @types/node globals.
+  '@types/ssh2>@types/node': ^26.6.5
