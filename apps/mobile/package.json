@@ -6,10 +6,9 @@
   "scripts": {
     "android": "expo run:android",
     "dev": "expo start",
-    "dev:android": "expo start --android",
-    "dev:ios": "expo start --ios",
     "ios": "expo run:ios",
     "lint": "oxlint",
+    "prebuild": "expo prebuild --clean",
     "test": "jest --coverage",
     "test:e2e:android": "e2e run --target android",
     "test:e2e:ios": "e2e run --target ios",

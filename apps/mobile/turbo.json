@@ -11,24 +11,6 @@
     "test": {
       "dependsOn": ["transit"],
       "outputs": ["coverage/**"]
-    },
-    "dev": {
-      "with": ["@repo/server#dev"],
-      // `APP_VARIANT` selects the app variant that app.config.ts serves to the
-      // dev client. `RCT_METRO_PORT` moves Metro off port 8081.
-      "passThroughEnv": ["APP_VARIANT", "RCT_METRO_PORT"]
-    },
-    "dev:android": {
-      "with": ["@repo/server#dev"],
-      "cache": false,
-      "persistent": true,
-      "passThroughEnv": ["APP_VARIANT", "RCT_METRO_PORT"]
-    },
-    "dev:ios": {
-      "with": ["@repo/server#dev"],
-      "cache": false,
-      "persistent": true,
-      "passThroughEnv": ["APP_VARIANT", "RCT_METRO_PORT"]
     }
   }
 }

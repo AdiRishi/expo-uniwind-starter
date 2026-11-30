@@ -67,7 +67,7 @@ export const test = base.extend<{ api: TestApi }, { apiServer: TestApiServer; in
       } else if (!(await isAppInstalled(platform, deviceId))) {
         const installCmd = `pnpm ${platform} --no-bundler --device ${deviceId}`;
         throw new Error(
-          `App "${bundleId}" is not installed on ${deviceName} (${deviceId}). Install it with "${installCmd}", boot a device via "pnpm dev:${platform}", or pass E2E_APP_PATH.`,
+          `App "${bundleId}" is not installed on ${deviceName} (${deviceId}). Install it with "${installCmd}", build and launch via "pnpm ${platform}", or pass E2E_APP_PATH.`,
         );
       }
 

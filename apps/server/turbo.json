@@ -20,11 +20,6 @@
       // The Workers test pool loads vars through Wrangler, which reads `.dev.vars`.
       "inputs": ["$TURBO_EXTENDS$", ".dev.vars*"]
     },
-    "dev": {
-      // `nitro dev` listens on `PORT`. A second checkout sets it, because
-      // Nitro does not report that port 3000 is taken.
-      "passThroughEnv": ["PORT"]
-    },
     "deploy": {
       "passThroughEnv": ["CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_TOKEN"]
     }
