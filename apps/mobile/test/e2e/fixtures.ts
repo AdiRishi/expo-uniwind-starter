@@ -20,19 +20,6 @@ function getExplicitAppPath(platform: MobilePlatform): string | undefined {
   return platformPath || process.env.E2E_APP_PATH || undefined;
 }
 
-async function isAppInstalled(platform: MobilePlatform, deviceId: string): Promise<boolean> {
-  try {
-    if (platform === "ios") {
-      const { stdout } = await execFileAsync("xcrun", ["simctl", "get_app_container", deviceId, bundleId]);
-      return stdout.trim().length > 0;
-    }
-    const { stdout } = await execFileAsync("adb", ["-s", deviceId, "shell", "pm", "path", bundleId]);
-    return stdout.includes("package:");
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Extended `e2e` test with a worker-scoped in-memory API server, optional
  * `E2E_APP_PATH` installation (otherwise verifies the Expo dev build is
@@ -64,7 +51,7 @@ export const test = base.extend<{ api: TestApi }, { apiServer: TestApiServer; in
       const explicitAppPath = getExplicitAppPath(platform);
       if (explicitAppPath !== undefined) {
         await device.installApp(resolve(mobileRoot, explicitAppPath));
-      } else if (!(await isAppInstalled(platform, deviceId))) {
+      } else if (!(await device.isAppInstalled(bundleId))) {
         const installCmd = `pnpm ${platform} --no-bundler --device ${deviceId}`;
         throw new Error(
           `App "${bundleId}" is not installed on ${deviceName} (${deviceId}). Install it with "${installCmd}", build and launch via "pnpm ${platform}", or pass E2E_APP_PATH.`,

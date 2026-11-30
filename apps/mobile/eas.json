@@ -5,7 +5,7 @@
   },
   "build": {
     "development": {
-      "node": "26.13.0",
+      "node": "26.13.1",
       "developmentClient": true,
       "distribution": "internal",
       "env": {
@@ -15,7 +15,7 @@
       }
     },
     "preview": {
-      "node": "26.13.0",
+      "node": "26.13.1",
       "distribution": "internal",
       "android": {
         "buildType": "apk"
@@ -27,7 +27,7 @@
       }
     },
     "production": {
-      "node": "26.13.0",
+      "node": "26.13.1",
       "autoIncrement": true,
       "env": {
         "APP_VARIANT": "production",

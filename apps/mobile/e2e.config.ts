@@ -1,5 +1,5 @@
 import { mobile } from "@e2e-dev/mobile";
-import type { E2EConfig } from "e2e";
+import { defineConfig } from "e2e";
 
 // Matches `apps/mobile/app.config.ts` for the default `development` variant.
 // Set `E2E_RELEASE=1` and `E2E_BUNDLE_ID` to test a standalone preview or release build.
@@ -21,7 +21,7 @@ const devServer = isRelease
       readyUrl: `${metroUrl}/status`,
     };
 
-export default {
+export default defineConfig({
   tests: "test/e2e/**/*.e2e.ts",
   assertionTimeout: 30_000,
   launchTimeout: 90_000,
@@ -66,4 +66,4 @@ export default {
     },
   ],
   workers: 1,
-} as const satisfies E2EConfig;
+});
