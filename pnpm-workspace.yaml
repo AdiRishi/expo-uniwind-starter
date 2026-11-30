@@ -98,4 +98,5 @@ permissions:
     skills:
       - react-query-setup
   e2e:
-    skills: true
+    skills:
+      - e2e
