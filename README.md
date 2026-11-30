@@ -2,7 +2,7 @@
 
 # Expo Uniwind Starter
 
-**All the setup for your next mobile app, already done.**
+**Everything a new mobile project needs, already set up and working together.**
 
 [![CI](https://github.com/AdiRishi/expo-uniwind-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/AdiRishi/expo-uniwind-starter/actions/workflows/ci.yml)
 ![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
@@ -17,7 +17,7 @@
 
 ## 🚀 What it is
 
-A starter for building a mobile app with a real backend. It's an [Expo](https://expo.dev) app, a typed API, and the server that hosts it, set up in one monorepo and already working together.
+A starter for building a mobile app with a real backend. It's an [Expo](https://expo.dev) app, a typed API, and the server that hosts it, in one monorepo.
 
 `create-expo-app` gives you a good app to start from. This picks up where it leaves off. The API, the shared types, the styling, the linting, and the deployment are set up too.
 
