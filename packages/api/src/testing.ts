@@ -1,4 +1,4 @@
-import { createTRPCClient, httpLink } from "@trpc/client";
+import { createTRPCClient, httpLink, routerType, type TRPCClient } from "@trpc/client";
 import {
   TRPCError,
   type AnyProcedure,
@@ -45,7 +45,7 @@ export interface TestApiOptions {
 
 export interface TestApi {
   /** Typed tRPC client backed directly by this instance, unaffected by transport faults. */
-  readonly client: ReturnType<typeof createTRPCClient<AppRouter>>;
+  readonly client: TRPCClient<AppRouter>;
   /** Handle a Web Fetch `Request` with active overrides and transport fault controls. */
   readonly fetch: (request: Request) => Promise<Response>;
   /** Return a custom typed response for one procedure path until `reset()` or `clearOverrides()`. */
@@ -142,7 +142,8 @@ export function createTestApi({ endpoint = "/api/trpc", baseUrl = "http://localh
     return handleRequest(request);
   };
 
-  const client = createTRPCClient<AppRouter>({
+  const client = createTRPCClient({
+    router: routerType<AppRouter>(),
     links: [
       // `httpLink` sends immediately without a batching `setTimeout`, so seeding
       // works even when Jest fake timers (e.g. `userEvent.setup()`) are active.
