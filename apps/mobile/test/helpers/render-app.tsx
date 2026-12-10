@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query";
-import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpBatchLink, routerType } from "@trpc/client";
 import { Stack } from "expo-router";
 import { fireEvent, renderRouter, screen, waitFor } from "expo-router/testing-library";
 import { Dimensions } from "react-native";
@@ -40,7 +40,8 @@ export function createTestTrpcClient({ api = createTestApi(), serverUnreachable 
     api.setOffline(true);
   }
 
-  return createTRPCClient<AppRouter>({
+  return createTRPCClient({
+    router: routerType<AppRouter>(),
     links: [
       httpBatchLink({
         url: "http://localhost/api/trpc",

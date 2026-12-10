@@ -1,4 +1,4 @@
-import { createTRPCClient, httpLink } from "@trpc/client";
+import { createTRPCClient, httpLink, routerType } from "@trpc/client";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { Effect } from "effect";
 import { describe, expect, it } from "vitest";
@@ -23,7 +23,8 @@ const createClient = (hanging: Effect.Effect<never> = Effect.never, override?: P
   const fixture = fixtureRouter(hanging);
   const context = createContext(layerMemory, override);
 
-  return createTRPCClient<typeof fixture>({
+  return createTRPCClient({
+    router: routerType<typeof fixture>(),
     links: [
       httpLink({
         url: "http://localhost/api/trpc",

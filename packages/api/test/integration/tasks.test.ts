@@ -1,4 +1,4 @@
-import { createTRPCClient, httpLink } from "@trpc/client";
+import { createTRPCClient, httpLink, routerType } from "@trpc/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createFetchHandler, layerDevMemory, layerMemory, SEED_TASKS, type AppRouter } from "../../src/index";
@@ -7,7 +7,8 @@ import { createTestApi } from "../../src/testing";
 const createClient = (layer = layerMemory) => {
   const handler = createFetchHandler(layer, "/api/trpc");
 
-  return createTRPCClient<AppRouter>({
+  return createTRPCClient({
+    router: routerType<AppRouter>(),
     links: [
       httpLink({
         url: "http://localhost/api/trpc",
