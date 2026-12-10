@@ -13,7 +13,6 @@ const mobileRoot = resolve(import.meta.dirname, "../..");
 const bundleId = process.env.E2E_BUNDLE_ID ?? "com.arishi.expouniwindstarter.dev";
 const isRelease = process.env.E2E_RELEASE === "1";
 const metroPort = Number(process.env.RCT_METRO_PORT ?? 8081);
-const appSlug = "expo-uniwind-starter";
 
 function getExplicitAppPath(platform: MobilePlatform): string | undefined {
   const platformPath = platform === "ios" ? process.env.E2E_IOS_APP_PATH : process.env.E2E_ANDROID_APP_PATH;
@@ -80,27 +79,6 @@ export const test = base.extend<{ api: TestApi }, { apiServer: TestApiServer; in
       }
     },
     { scope: "worker", auto: true },
-  ],
-  app: [
-    async ({ app, device, platform }, provide) => {
-      if (platform !== "android" || isRelease) {
-        await provide(app);
-        return;
-      }
-
-      // `expo-dev-launcher` on Android ignores `--initialUrl`; open Metro via deep link.
-      const devClientUrl = `exp+${appSlug}://expo-development-client/?url=${encodeURIComponent(`http://localhost:${metroPort}`)}`;
-      await provide({
-        ...app,
-        open: async (path) => {
-          await app.open(path);
-          if (path === undefined) {
-            await device.openLink(devClientUrl);
-          }
-        },
-      });
-    },
-    { scope: "worker" },
   ],
   api: [
     async ({ apiServer }, provide) => {

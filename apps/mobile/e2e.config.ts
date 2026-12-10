@@ -62,6 +62,24 @@ export default defineConfig({
         bundleId,
         ...(androidAppPath === undefined ? {} : { appPath: androidAppPath }),
         ...devServer,
+        ...(isRelease
+          ? {}
+          : {
+              // `expo-dev-launcher` declares ACCESS_LOCAL_NETWORK, and Android 17
+              // asks for it over the app after a fresh install.
+              permissions: "all",
+              // `expo-dev-launcher` on Android ignores the iOS launch arguments, so
+              // the launch intent carries Metro's URL and the same dev menu settings.
+              launchArguments: [
+                "-d",
+                `exp+expo-uniwind-starter://?${new URLSearchParams({
+                  __expo_url: metroUrl,
+                  __expo_disable_fab: "1",
+                  __expo_disable_auto_launch: "1",
+                  __expo_disable_onboarding: "1",
+                })}`,
+              ],
+            }),
       },
     },
   ],
